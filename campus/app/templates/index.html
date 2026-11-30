@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CAMPUS · 경찰대학 3D 캠퍼스</title>
+<meta name="theme-color" content="#0B1226">
+<meta name="knpu-chatbot" content="off">
+<link rel="icon" type="image/x-icon" href="/shared-ui/favicon.ico">
+<link rel="apple-touch-icon" href="/shared-ui/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/css/campus.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="loading">
+  <div class="load-card">
+    <div class="load-title">경찰대학 캠퍼스</div>
+    <div class="spinner"></div>
+    <p id="load-text">준비하는 중입니다</p>
+  </div>
+</div>
+
+<header id="topbar" class="glass">
+  <a class="home" href="{{ home_url }}" title="연구실 홈페이지로 이동" aria-label="연구실 홈페이지로 이동">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="title"><strong>경찰대학 캠퍼스</strong><span id="where">경찰대학 캠퍼스</span></div>
+  <button type="button" class="online" data-open="online" title="접속 중인 구성원">
+    <i id="conn"></i><span id="online-count">–</span>명
+  </button>
+</header>
+
+<aside id="mapbox">
+  <canvas id="minimap" width="190" height="190" title="지도 열기 (M)"></canvas>
+  <span class="north">N</span>
+</aside>
+
+<nav id="dock" class="glass">
+  <button type="button" data-open="map" title="지도 (M)"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg><span>지도</span></button>
+  <button type="button" data-open="emote" title="감정 표현"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 9.5h.01M15 9.5h.01"/></svg><span>표현</span></button>
+  <button type="button" data-open="profile" title="아바타 꾸미기"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5"/></svg><span>꾸미기</span></button>
+  <button type="button" data-open="settings" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button>
+  <button type="button" data-open="help" title="조작법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg><span>도움말</span></button>
+</nav>
+
+<section id="chat">
+  <button type="button" id="chat-toggle" class="glass" title="채팅 접기/펴기">채팅 <b id="chat-badge" hidden>0</b></button>
+  <div id="chat-log" aria-live="polite"></div>
+  <form id="chat-form" autocomplete="off">
+    <input id="chat-input" maxlength="300" placeholder="메시지를 입력해 주시기 바랍니다 (Enter)" enterkeyhint="send">
+    <button type="submit" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-2.5-6.5L4 12z"/></svg></button>
+  </form>
+</section>
+
+<div id="pad">
+  <div id="stick"><div id="stick-knob"></div></div>
+  <div class="pad-btns">
+    <button type="button" id="btn-run" class="glass">달리기</button>
+    <button type="button" id="btn-jump" class="glass">점프</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div class="panel" id="panel-map">
+  <div class="sheet wide">
+    <div class="sheet-head"><h2>캠퍼스 지도</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <p class="hint">지도를 누르면 그 자리로 이동합니다. 색 점은 접속 중인 구성원입니다.</p>
+    <div class="map-wrap"><canvas id="bigmap"></canvas></div>
+    <div class="chips" id="place-list"></div>
+    <p class="credit">지도 데이터 © OpenStreetMap 기여자 · 건물 높이는 추정값입니다</p>
+  </div>
+</div>
+
+<div class="panel" id="panel-emote">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>감정 표현</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <div class="emotes" id="emote-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-profile">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>아바타 꾸미기</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <p class="hint">이름은 로그인한 계정의 이름(<b id="me-name"></b>)으로 표시됩니다.</p>
+    <h3>색</h3><div class="swatches" id="color-list"></div>
+    <h3>옷차림</h3><div class="chips" id="style-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-settings">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>설정</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <label class="row"><span>시간</span><span class="grow"></span><span id="set-hour-label" class="muted"></span></label>
+    <label class="row check"><input type="checkbox" id="set-real"><span>실제 시각에 맞춥니다</span></label>
+    <input type="range" id="set-hour" min="0" max="23.75" step="0.25">
+    <label class="row"><span>계절</span><span class="grow"></span>
+      <select id="set-season"><option value="auto">지금 계절</option><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option></select></label>
+    <label class="row"><span>화질</span><span class="grow"></span>
+      <select id="set-quality"><option value="high">높음</option><option value="mid">보통</option><option value="low">낮음(빠름)</option></select></label>
+    <button type="button" class="btn primary" id="quality-reload" hidden>새로 고쳐 적용</button>
+    <label class="row check"><input type="checkbox" id="set-tags"><span>이름표를 표시합니다</span></label>
+  </div>
+</div>
+
+<div class="panel" id="panel-online">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>접속 중인 구성원</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <ul id="online-list" class="people"></ul>
+  </div>
+</div>
+
+<div class="panel" id="panel-help">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>조작법</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+    <dl class="keys">
+      <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 방향키</dt><dd>이동합니다</dd>
+      <dt><kbd>Shift</kbd></dt><dd>달립니다</dd>
+      <dt><kbd>Space</kbd></dt><dd>점프합니다</dd>
+      <dt>마우스 끌기 · <kbd>Q</kbd><kbd>E</kbd></dt><dd>둘러봅니다</dd>
+      <dt>마우스 휠</dt><dd>가까이 · 멀리 봅니다</dd>
+      <dt>땅 누르기</dt><dd>그 자리로 걸어갑니다</dd>
+      <dt><kbd>Enter</kbd></dt><dd>채팅을 입력합니다</dd>
+      <dt><kbd>M</kbd></dt><dd>지도를 엽니다</dd>
+    </dl>
+    <p class="hint">휴대전화에서는 왼쪽 아래 조이스틱으로 이동하고, 화면을 끌어 둘러보고, 두 손가락으로 확대·축소합니다.</p>
+    <button type="button" class="btn primary" data-close>시작하기</button>
+  </div>
+</div>
+
+<script>window.CAMPUS = { name: {{ username|tojson }} };</script>
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

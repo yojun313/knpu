@@ -49,5 +49,6 @@ module.exports = {
     app("complaint-dev", "complaint/server", "complaint"),
     app("dashboard-dev", "admin", "dashboard"),
     app("whisper-dev", "whisper", "whisper"),
+    app("campus-dev", "campus", "campus"),
   ],
 };

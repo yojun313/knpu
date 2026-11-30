@@ -1,0 +1,4 @@
+{
+  "_설명": "건물 이름·층수 보정. 키는 OpenStreetMap way id(world.json 의 buildings[].id). 고친 뒤 build_world.py 를 다시 실행한다. 예: {\"822893588\": {\"name\": \"본관\", \"levels\": 5}}",
+  "930144290": {"name": "정문"}
+}

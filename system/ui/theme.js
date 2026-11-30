@@ -423,6 +423,7 @@
     { key: 'network', name: 'NETWORK', desc: '단어 네트워크 분석', manual: '/manual' },
     { key: 'mcdm', name: 'POLYDECISION', desc: 'AHP 다기준 의사결정', manual: '/manual' },
     { key: 'whisper', name: 'WHISPER', desc: '음성 → 텍스트 노트' },
+    { key: 'campus', name: 'CAMPUS', desc: '경찰대학 3D 캠퍼스 둘러보기' },
     { key: 'manager', name: 'MANAGER', desc: '데스크톱 앱 다운로드 · 설명서',
       manuals: [['혐오 분석', '/manual/hate_analysis'], ['음성 인식', '/manual/whisper'], ['객체 탐지', '/manual/yolo']] },
   ];

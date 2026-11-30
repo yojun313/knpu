@@ -53,6 +53,7 @@ module.exports = {
     }),
     app("dashboard", "admin", "dashboard", { watch: true }),
     app("whisper", "whisper", "whisper"),
+    app("campus", "campus", "campus"),
     app("bot", "system/bot", null, { watch: true }),
     {
       name: "gpu-tunnel",

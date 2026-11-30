@@ -49,6 +49,10 @@
     "whisper": {
       "prod_port": 8011, "dev_port": 18011,
       "prod_domain": "whisper.knpu.re.kr", "dev_domain": "dev.whisper.knpu.re.kr"
+    },
+    "campus": {
+      "prod_port": 8012, "dev_port": 18012,
+      "prod_domain": "campus.knpu.re.kr", "dev_domain": "dev.campus.knpu.re.kr"
     }
   }
 }

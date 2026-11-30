@@ -73,6 +73,12 @@ SERVICES = [
         "does": "음성·영상 파일 STT 노트: GPU 서버 전사, 진행률, 구간 재생·검색·내보내기",
     },
     {
+        "key": "campus",
+        "name": "CAMPUS",
+        "code": "campus",
+        "does": "경찰대학 캠퍼스를 3D로 걸어 다니는 구성원용 공간: 아바타 이동, 접속자 위치 공유, 채팅, 지도",
+    },
+    {
         "key": "dashboard",
         "name": "관리자 대시보드",
         "code": "admin",
