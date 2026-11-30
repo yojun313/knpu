@@ -324,8 +324,9 @@ GET    /api/export/{id}/responses.csv
 
 ```python
 # services/hub.py — 개념
-_rooms: dict[str, set[WebSocket]] = {}     # collection_id → 소켓들
-_roles: dict[WebSocket, str] = {}          # 소켓 → "admin"|"respondent"
+_rooms: dict[str, set[WebSocket]] = {}  # collection_id → 소켓들
+_roles: dict[WebSocket, str] = {}  # 소켓 → "admin"|"respondent"
+
 
 async def publish(collection_id, event, payload, only=None): ...
 ```

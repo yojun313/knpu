@@ -598,6 +598,15 @@
     });
   }
 
+  // 비밀번호 칸은 한글 자판 상태로 쳐도 누른 키(영문)로 들어가게 한다 — 변환은 pw-keys.js가 맡는다.
+  // 이 파일을 쓰는 모든 페이지(설정 창의 '내 계정' 비밀번호 칸 포함)에 한 번에 적용된다.
+  function loadPwKeys() {
+    if (window.__pwKeys || document.querySelector('script[src="/shared-ui/pw-keys.js"]')) return;
+    var js = document.createElement('script'); js.src = '/shared-ui/pw-keys.js'; js.defer = true;
+    document.head.appendChild(js);
+  }
+  loadPwKeys();
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
