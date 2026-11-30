@@ -118,6 +118,11 @@ labels = {}
 if (SRC / "labels.json").exists():
     labels = json.loads((SRC / "labels.json").read_text(encoding="utf-8"))
 
+manual = {}
+if (SRC / "manual.json").exists():
+    manual = json.loads((SRC / "manual.json").read_text(encoding="utf-8"))
+OVERRIDES = manual.get("overrides", {})
+
 buildings, roads, areas, streams, stops = [], [], [], [], []
 boundary = []
 for e in osm["elements"]:
@@ -162,6 +167,26 @@ for e in osm["elements"]:
                     "water", "wood", "farmland", "cemetery"):  # fmt: skip
             areas.append({"kind": kind, "name": t.get("name", ""), "pts": pts})
 
+# 지도에 없어 위성 사진에서 따 넣은 건물
+for mb in manual.get("buildings", []):
+    buildings.append(
+        {
+            "id": mb["id"],
+            "tags": {"building": "yes"},
+            "pts": [tuple(p) for p in mb["pts"]],
+        }
+    )
+    OVERRIDES[str(mb["id"])] = {k: v for k, v in mb.items() if k not in ("id", "pts")}
+canopies = [
+    {
+        "pts": [tuple(p) for p in c["pts"]],
+        "h": c.get("h", 5.5),
+        "solar": c.get("solar", True),
+    }
+    for c in manual.get("canopies", [])
+]
+helipads = manual.get("helipads", [])
+
 # 운동장 종류가 없는 pitch 는 크기로 구분한다(축구장 크기면 잔디, 작으면 코트)
 for a in areas:
     if a["kind"] == "pitch":
@@ -202,6 +227,26 @@ def dem_h(x, z):
     i, j = (x + HX) / CELL, (z + HZ) / CELL
     return ndimage.map_coordinates(H, [[j], [i]], order=1, mode="nearest")[0]
 
+
+# 공식 안내도의 이름: 캠퍼스 안 연못 = 비룡지, 트랙이 있는 운동장 = 대운동장, 그 옆 큰 운동장 = 중운동장
+for a in areas:
+    acx, acz = centroid(a["pts"])
+    inside = (
+        len(boundary) > 2
+        and abs(acx) < HX
+        and abs(acz) < HZ
+        and at(poly_mask([boundary]), acx, acz)
+    )
+    if a["kind"] == "water" and not a.get("name") and inside:
+        a["name"] = "비룡지"
+    elif a["kind"] == "field" and inside:
+        a["name"] = (
+            "대운동장"
+            if len(a["pts"]) > 8
+            else ("중운동장" if abs(area_of(a["pts"])) > 8000 else "")
+        )
+    elif a["kind"] == "golf_course":
+        a["name"] = "체력단련장"
 
 water = [a for a in areas if a["kind"] == "water"]
 wl = flatten(
@@ -250,15 +295,18 @@ for b in sorted(buildings, key=lambda b: b["id"]):
     else:
         kind = "library" if t.get("amenity") == "library" else "hall"
         levels, fh = (1 if a < 150 else 2 if a < 500 else 3 if a < 1200 else 4), 3.9
-    fix = labels.get(str(b["id"]), {})
+    fix = {**OVERRIDES.get(str(b["id"]), {}), **labels.get(str(b["id"]), {})}
+    kind = fix.get("kind", kind)
+    fh = float(fix.get("fh", fh))
     levels = int(fix.get("levels", t.get("building:levels", levels)))
     name = fix.get("name", t.get("name", ""))
     if kind == "apartments" and name.isdigit():
         name = f"{name}동"
     cx, cz = centroid(pts)
     out_b.append({
-        "id": b["id"], "name": name, "kind": kind, "levels": levels,
-        "h": round(float(fix.get("height", levels * fh + (0 if kind in ("roof", "gazebo") else 1.2))), 1),
+        "id": b["id"], "name": name, "kind": kind, "levels": levels, "fh": fh,
+        "style": fix.get("style", "apart" if kind == "apartments" else "beige"), "frame": bool(fix.get("frame")),
+        "h": round(float(fix.get("height", levels * fh + (0 if kind in ("roof", "gazebo", "monument") else 1.2))), 1),
         "base": round(b["base"] - HMIN, 2), "area": round(a), "c": [round(cx, 1), round(cz, 1)],
         "pts": rnd(pts, 2),
     })  # fmt: skip
@@ -266,7 +314,15 @@ for b in sorted(buildings, key=lambda b: b["id"]):
 # ── 나무 · 가로등 ───────────────────────────────────────────────────────────────
 rng = random.Random(20261201)
 m_build = ndimage.binary_dilation(
-    poly_mask([b["pts"] for b in buildings]), iterations=3
+    poly_mask(
+        [b["pts"] for b in buildings]
+        + [c["pts"] for c in canopies]
+        + [
+            [(x - 13, z - 13), (x + 13, z - 13), (x + 13, z + 13), (x - 13, z + 13)]
+            for x, z in helipads
+        ]
+    ),
+    iterations=3,
 )
 m_road = line_mask(
     [(r["pts"], r["w"] + (14 if r["kind"] == "parking_aisle" else 3)) for r in roads]
@@ -311,9 +367,18 @@ while z < HZ - 4:
                 else 0.3 + 0.5 * float(noise[j, i])
             )
         if rng.random() < p:
-            trees.append([round(px, 1), round(pz, 1), rng.randint(60, 115),
-                          1 if rng.random() < (0.45 if s > 0.2 else 0.2) else 0])  # fmt: skip
+            if at(m_campus, px, pz) and s <= 0.2:
+                kind_t = 3 if rng.random() < 0.6 else 0  # 캠퍼스 조경: 소나무가 많다
+            else:
+                kind_t = 1 if rng.random() < (0.45 if s > 0.2 else 0.2) else 0
+            trees.append([round(px, 1), round(pz, 1), rng.randint(60, 115), kind_t])
     z += STEP
+
+
+def hash_road(r):
+    """길마다 가로수 종류를 정한다(단풍나무 / 메타세쿼이아)."""
+    return int(abs(r["pts"][0][0]) * 7 + abs(r["pts"][0][1]) * 3) % 2 == 0
+
 
 lamps = []
 for r in roads:
@@ -341,7 +406,12 @@ for r in roads:
                     )
                     if not at(m_build, tx, tz):
                         trees.append(
-                            [round(tx, 1), round(tz, 1), rng.randint(55, 80), 2]
+                            [
+                                round(tx, 1),
+                                round(tz, 1),
+                                rng.randint(60, 85),
+                                4 if hash_road(r) else 2,
+                            ]
                         )
                 lamps.append(
                     [
@@ -394,6 +464,8 @@ world = {
                **({"level": round(a["level"] - HMIN, 2)} if "level" in a else {})} for a in areas],
     "streams": [rnd(s) for s in streams],
     "stops": stops,
+    "canopies": [{"pts": rnd(c["pts"]), "h": c["h"], "solar": c["solar"]} for c in canopies],
+    "helipads": helipads,
     "trees": trees,
     "lamps": lamps,
 }  # fmt: skip

@@ -187,11 +187,12 @@ function start({ data, terrain, far }) {
 
   // 지도 · 장소 목록
   const places = [{ name: '정문', x: data.spawn[0], z: data.spawn[1] }];
-  for (const b of data.buildings) if (b.name && b.name !== '정문') places.push({ name: b.name, x: (b.door || b.c)[0], z: (b.door || b.c)[1], inside: !b.door, pts: b.pts });
+  const seenNames = new Set(['정문']);
+  for (const b of data.buildings) if (b.name && !seenNames.has(b.name) && seenNames.add(b.name)) places.push({ name: b.name, x: (b.door || b.c)[0], z: (b.door || b.c)[1], inside: !b.door, pts: b.pts });
   data.areas.forEach((a) => {
     const cx = a.pts.reduce((s, p) => s + p[0], 0) / a.pts.length, cz = a.pts.reduce((s, p) => s + p[1], 0) / a.pts.length;
-    if (a.kind === 'field' && a.pts.length > 8) places.push({ name: '운동장(트랙)', x: cx, z: cz });
     if (a.kind === 'water') places.push({ name: a.name || '연못', x: a.pts[0][0], z: a.pts[0][1] });
+    else if (a.name) places.push({ name: a.name, x: cx, z: cz });
   });
   for (const p of places) if (p.inside) { const [x, z] = world.resolve(p.x, p.z, 3, 0); p.x = x; p.z = z; }
   ui.setMap(world.mapCanvas(), world.hx, world.hz, places);
