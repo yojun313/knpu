@@ -1156,6 +1156,53 @@ export class World {
     return m;
   }
 
+  // 운전석에서 보이는 차 안: 계기판 · 핸들과 핸들을 잡은 팔 · 앞기둥 · 천장 · 문턱 · 거울 · 좌석
+  makeCarInterior(color, style) {
+    const g = new THREE.Group(), M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
+    const dark = M(0x1b1d21), mid = M(0x2a2d33), trim = M(0x3a3e45), chrome = M(0xc8ccd0, { roughness: 0.25, metalness: 0.8 });
+    const box = (w, h, d, x, y, z, m, rx = 0, rz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.set(rx, 0, rz); g.add(b); return b; };
+    // 운전석에서는 바깥 차체를 끄고(차체 윗면이 실내를 가로지른다) 보닛 · 앞 펜더만 따로 보여 준다
+    const paint = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.45, envMapIntensity: 0.9 });
+    box(1.74, 0.1, 1.3, 0, 0.83, 1.52, paint, 0.09);
+    box(1.74, 0.5, 0.12, 0, 0.6, 2.12, paint);
+    box(1.52, 0.2, 0.46, 0, 0.93, 0.84, dark, -0.12);                          // 계기판 윗면
+    box(1.52, 0.36, 0.2, 0, 0.74, 0.7, mid);                                    // 계기판 앞면
+    box(0.42, 0.13, 0.2, 0.37, 1.02, 0.7, dark, -0.25);                         // 계기판 덮개
+    const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.09), new THREE.MeshBasicMaterial({ color: 0x7fd4ff })); dial.position.set(0.37, 1.0, 0.598); dial.rotation.set(0.25, Math.PI, 0); g.add(dial);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.17), new THREE.MeshBasicMaterial({ color: 0x244a7a })); screen.position.set(-0.05, 0.9, 0.598); screen.rotation.y = Math.PI; g.add(screen);
+    box(0.3, 0.3, 0.9, 0, 0.5, 0.25, mid);                                      // 가운데 수납부
+    for (const sx of [-1, 1]) {
+      box(0.09, 0.08, 0.86, sx * 0.76, 1.13, 0.96, trim, -0.62);                // 앞기둥
+      box(0.12, 0.2, 2.6, sx * 0.83, 0.86, -0.2, mid);                          // 문턱(창 아래)
+      box(0.08, 0.5, 0.09, sx * 0.78, 1.15, -0.12, trim);                       // 가운데 기둥
+      box(0.2, 0.12, 0.05, sx * 0.98, 0.98, 0.62, dark);                        // 옆 거울
+    }
+    box(1.56, 0.05, 1.75, 0, 1.4, -0.2, M(0xd9d6cf, { emissive: 0x6a6862 }));    // 천장
+    box(1.5, 0.06, 0.1, 0, 1.36, 0.66, trim);                                   // 앞유리 윗테
+    box(0.22, 0.07, 0.03, 0, 1.3, 0.6, dark);                                   // 실내 거울
+    for (const sx of [0.37, -0.37]) { box(0.5, 0.12, 0.5, sx, 0.52, -0.2, mid); box(0.5, 0.62, 0.12, sx, 0.84, -0.5, mid, -0.12); box(0.24, 0.2, 0.1, sx, 1.24, -0.55, mid); }
+    // 핸들: 운전자 쪽으로 기울어 있고, 좌우로 돌 때 손과 팔이 함께 돈다
+    const col = new THREE.Group(); col.position.set(0.37, 0.95, 0.6); col.rotation.x = -0.42; g.add(col);
+    const wheel = new THREE.Group(); col.add(wheel);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.017, 12, 40), dark); wheel.add(rim);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 20), mid); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+    for (const a of [0, 2.2, -2.2]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.17, 0.016), mid); sp.position.set(Math.sin(a) * 0.095, -Math.cos(a) * 0.095, 0); sp.rotation.z = a; wheel.add(sp); }
+    const logo = new THREE.Mesh(new THREE.CircleGeometry(0.025, 16), chrome); logo.position.z = -0.03; logo.rotation.y = Math.PI; wheel.add(logo);
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.3, 12), mid); stalk.rotation.x = Math.PI / 2; stalk.position.z = 0.15; col.add(stalk);
+    const sleeve = M(style === 'cadet' ? 0x1b2947 : new THREE.Color(color).getHex()), skin = M(0xf0c8a0);
+    for (const sx of [1, -1]) {
+      const a = sx * 1.05, hx = Math.sin(a) * 0.175, hy = Math.cos(a) * 0.175;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), skin); hand.scale.set(1, 1.15, 0.8); hand.position.set(hx, hy, -0.02); wheel.add(hand);
+      // 팔뚝: 손에서 어깨 쪽(뒤 · 아래 · 바깥)으로
+      const from = new THREE.Vector3(hx, hy, -0.03), to = new THREE.Vector3(hx + sx * 0.2, hy - 0.36, -0.4), d = to.clone().sub(from), len = d.length();
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, len - 0.07, 6, 12), sleeve);
+      arm.position.copy(from).addScaledVector(d, 0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); wheel.add(arm);
+    }
+    g.userData.wheel = wheel;
+    g.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    return g;
+  }
+
   buildCars() {
     const carGeo = (() => {
       const P = [], N = [], C = [];
@@ -1175,11 +1222,6 @@ export class World {
       add(side([[-2.12, 0.32], [2.05, 0.32], [2.16, 0.55], [2.1, 0.76], [1.32, 0.9], [-1.72, 0.95], [-2.16, 0.86], [-2.2, 0.55]], 1.78, 0.15), [1, 1, 1]);
       add(side([[1.28, 0.88], [0.62, 1.34], [-0.98, 1.38], [-1.68, 0.93]], 1.6, 0.05), [0.07, 0.09, 0.12]);
       add(side([[0.66, 1.33], [-1.0, 1.37], [-1.02, 1.43], [0.62, 1.4]], 1.5, 0.06), [1, 1, 1]);
-      for (const x of [-0.76, 0.76]) for (const [z0, y0, z1, y1] of [[1.28, 0.9, 0.64, 1.36], [-0.1, 0.92, -0.14, 1.38], [-1.66, 0.94, -1.0, 1.39]]) {
-        const d = new THREE.Vector3(0, y1 - y0, z1 - z0), len = d.length();
-        const m = new THREE.Matrix4().makeRotationX(Math.atan2(d.z, d.y)).setPosition(x, (y0 + y1) / 2, (z0 + z1) / 2);
-        add(new THREE.BoxGeometry(0.07, len, 0.09), [1, 1, 1], m);
-      }
       for (const x of [-0.62, 0.62]) add(new THREE.SphereGeometry(0.11, 10, 8), [1.3, 0.12, 0.1], new THREE.Matrix4().makeScale(1.4, 0.7, 0.4).setPosition(x, 0.7, -2.17)); // 후미등
       for (const [x, z] of [[-0.82, 1.32], [0.82, 1.32], [-0.82, -1.35], [0.82, -1.35]]) {
         add(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 18), [0.06, 0.06, 0.07], new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(x, 0.33, z));

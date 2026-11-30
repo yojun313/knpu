@@ -168,7 +168,10 @@ function start({ data, terrain, far, conf }) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    if (drag.moved) { cam.yaw -= dx * 0.0052; cam.pitch = clamp(cam.pitch + dy * 0.004, view === 'first' ? -1.2 : -0.2, 1.45); cam.held = performance.now(); }
+    if (drag.moved && car && view === 'first') {
+      // 운전석에서는 고개만 돌린다(차 방향 기준, 놓으면 앞을 다시 본다)
+      cam.lookYaw = clamp((cam.lookYaw || 0) - dx * 0.005, -2.3, 2.3); cam.lookPitch = clamp((cam.lookPitch || 0) + dy * 0.004, -0.6, 0.7); cam.held = performance.now();
+    } else if (drag.moved) { cam.yaw -= dx * 0.0052; cam.pitch = clamp(cam.pitch + dy * 0.004, view === 'first' ? -1.2 : -0.2, 1.45); cam.held = performance.now(); }
   });
   const up = (e) => {
     ptrs.delete(e.pointerId);
@@ -202,7 +205,8 @@ function start({ data, terrain, far, conf }) {
       pos.x = x; pos.z = z; me.group.visible = true;
       ui.setCar(false);
     } else {
-      car = { mesh: world.makeCar(profile.color), speed: 0 };
+      car = { mesh: world.makeCar(profile.color), speed: 0, steer: 0, interior: world.makeCarInterior(profile.color, profile.style) };
+      car.mesh.add(car.interior); car.interior.visible = false; cam.lookYaw = cam.lookPitch = 0;
       scene.add(car.mesh); me.group.visible = false; auto = null; marker.visible = false; sitting = false;
       cam.dist = Math.max(cam.dist, 9);
       ui.setCar(true);
@@ -279,6 +283,8 @@ function start({ data, terrain, far, conf }) {
     }
     gas += -stick.y; steer += stick.x;
     gas = clamp(gas, -1, 1); steer = clamp(steer, -1, 1);
+    car.steer = lerp(car.steer, steer, 1 - Math.exp(-dt * 9));
+    car.interior.userData.wheel.rotation.z = car.steer * 0.65;
     const top = keys.has('ShiftLeft') || keys.has('ShiftRight') || ui.runHeld ? 24 : 15;      // 초당 m (약 86 / 54 km/h)
     if (gas > 0) car.speed += (car.speed < 0 ? 22 : 8.5) * gas * dt;
     else if (gas < 0) car.speed += (car.speed > 0 ? 22 : 6) * gas * dt;
@@ -296,8 +302,10 @@ function start({ data, terrain, far, conf }) {
     // 차체를 땅의 기울기에 맞춘다
     const hf = world.heightAt(nx + fx * 1.4, nz + fz * 1.4), hb = world.heightAt(nx - fx * 1.4, nz - fz * 1.4);
     const hl = world.heightAt(nx + fz * 0.8, nz - fx * 0.8), hr = world.heightAt(nx - fz * 0.8, nz + fx * 0.8);
-    car.mesh.position.set(nx, (hf + hb + hl + hr) / 4 + 0.02, nz);
-    car.mesh.rotation.set(-Math.atan2(hf - hb, 2.8), heading, Math.atan2(hr - hl, 1.6));
+    // 네 바퀴 자리의 높이로 차체를 올려놓는다(길 포장 두께만큼 띄운다). 모형의 +x 가 왼쪽이다.
+    car.mesh.position.set(nx, Math.max((hf + hb) / 2, (hl + hr) / 2, pos.y) + 0.1, nz);
+    car.mesh.rotation.set(-Math.atan2(hf - hb, 2.8), heading, Math.atan2(hl - hr, 1.6));
+    if (!drag && performance.now() - (cam.held || 0) > 1200) { cam.lookYaw = lerp(cam.lookYaw || 0, 0, 1 - Math.exp(-dt * 4)); cam.lookPitch = lerp(cam.lookPitch || 0, 0, 1 - Math.exp(-dt * 4)); }
     me.group.position.copy(pos); me.group.rotation.y = heading;
     // 달리는 동안에는 카메라가 차 뒤로 돌아온다(마우스로 둘러보는 중에는 그대로 둔다)
     if (Math.abs(car.speed) > 1.5 && !drag && performance.now() - (cam.held || 0) > 1500) cam.yaw = lerpAngle(cam.yaw, heading + Math.PI, 1 - Math.exp(-dt * 2.6));
@@ -357,18 +365,32 @@ function start({ data, terrain, far, conf }) {
   }
 
   function placeCamera(dt) {
+    const near = car && view === 'first' ? 0.12 : 0.3;
+    if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
+    if (car) { car.interior.visible = view === 'first'; car.mesh.material.visible = view !== 'first'; }
+    if (view === 'first' && car) {
+      // 운전석: 차체에 붙은 눈 위치에서, 차가 향하는 쪽을 기준으로 고개 돌린 만큼 본다
+      car.mesh.updateMatrixWorld();
+      const ly = cam.lookYaw || 0, lp = cam.lookPitch || 0, cl = Math.cos(lp);
+      camera.position.set(0.37, 1.17, -0.12).applyMatrix4(car.mesh.matrixWorld);
+      target.set(0.37 + Math.sin(ly) * cl, 1.17 - Math.sin(lp), -0.12 + Math.cos(ly) * cl).applyMatrix4(car.mesh.matrixWorld);
+      camera.up.set(0, 1, 0).transformDirection(car.mesh.matrixWorld);
+      camera.lookAt(target);
+      cam.yaw = heading + Math.PI;      // 3인칭으로 바꾸면 차 뒤에서 보도록
+      me.tag.visible = false;
+      return;
+    }
+    camera.up.set(0, 1, 0);
     if (view === 'first') {
-      // 1인칭: 눈(또는 운전석) 높이에서 바라보는 방향으로
-      const cp1 = Math.cos(cam.pitch), fx = Math.sin(heading), fz = Math.cos(heading);
-      if (car) camera.position.set(pos.x + fx * 0.25 + fz * 0.36, car.mesh.position.y + 1.2, pos.z + fz * 0.25 - fx * 0.36);
-      else camera.position.set(pos.x, pos.y + 1.64, pos.z);
+      // 1인칭: 캐릭터의 눈높이(키 약 1.83m, 눈 1.73m)
+      const cp1 = Math.cos(cam.pitch);
+      camera.position.set(pos.x, pos.y + 1.73, pos.z);
       target.set(camera.position.x - Math.sin(cam.yaw) * cp1, camera.position.y - Math.sin(cam.pitch), camera.position.z - Math.cos(cam.yaw) * cp1);
       camera.lookAt(target);
       me.body.visible = false; me.tag.visible = false;
       return;
     }
     me.tag.visible = settings.tags;
-    if (car) car.mesh.visible = true;
     target.set(pos.x, pos.y + (car ? 1.35 : 1.55), pos.z);
     const cp = Math.cos(cam.pitch);
     tmp.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
