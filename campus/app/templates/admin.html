@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAMPUS 관리</title>
+<meta name="knpu-chatbot" content="off">
+<link rel="icon" type="image/x-icon" href="/shared-ui/favicon.ico">
+<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+<header>
+  <a class="back" href="/">← 캠퍼스</a>
+  <h1>캠퍼스 관리</h1>
+  <span id="status" class="muted"></span>
+  <span class="grow"></span>
+  <button type="button" id="btn-reset" class="ghost">모든 설정 지우기</button>
+  <button type="button" id="btn-save" class="primary" disabled>저장</button>
+</header>
+<main>
+  <section id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="maphint">건물을 눌러 고릅니다 · 끌어서 이동 · 휠로 확대</div>
+    <div id="mode" hidden></div>
+  </section>
+  <aside>
+    <nav id="tabs">
+      <button data-tab="building" class="on">건물</button>
+      <button data-tab="extra">지붕 · 헬기장</button>
+      <button data-tab="places">이름 · 장소</button>
+      <button data-tab="markers">표시</button>
+      <button data-tab="settings">전체 설정</button>
+    </nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<div id="toast" hidden></div>
+<script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

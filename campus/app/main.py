@@ -14,6 +14,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.routes.config_routes import router as config_router
 from app.routes.page_routes import router as page_router
 from app.routes.world_routes import router as world_router
 from app.routes.world_routes import start as start_world
@@ -57,6 +58,7 @@ mount_shared_ui(app, app_name="CAMPUS", theme_color="#0B1226", chatbot=None)
 
 app.include_router(page_router, tags=["Pages"])
 app.include_router(world_router)
+app.include_router(config_router)
 
 
 @app.on_event("startup")

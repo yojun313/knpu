@@ -21,6 +21,11 @@ export class UI {
   emit(name, ...args) { if (this.handlers[name]) this.handlers[name](...args); }
 
   loading(text) { $('load-text').textContent = text; }
+  // 관리자가 정한 전체 설정: 채팅 끄기, 관리자에게만 관리 화면 버튼
+  applySite(site, admin) {
+    if (!site.chat) $('chat').hidden = true;
+    const b = $('admin-link'); if (b) b.hidden = !admin;
+  }
   ready(skipHelp) {
     $('loading').classList.add('gone');
     setTimeout(() => $('loading').remove(), 700);
@@ -52,8 +57,39 @@ export class UI {
     $('btn-jump').addEventListener('pointerdown', (e) => { e.preventDefault(); this.emit('jump'); });
     const run = $('btn-run');
     run.addEventListener('pointerdown', (e) => { e.preventDefault(); this.runHeld = !this.runHeld; run.classList.toggle('on', this.runHeld); });
-    $('minimap').addEventListener('click', () => this.open('map'));
+    $('btn-view').addEventListener('click', () => this.emit('view'));
+    $('btn-car').addEventListener('click', () => this.emit('car'));
+    this.bindMapSize();
   }
+  setView(v) { $('btn-view').querySelector('span').textContent = v === 'first' ? '1인칭' : '3인칭'; }
+  setCar(on) { $('btn-car').classList.toggle('on', on); $('btn-car').querySelector('span').textContent = on ? '내리기' : '차 타기'; $('speed').hidden = !on; $('btn-jump').textContent = on ? '브레이크' : '점프'; }
+  setSpeed(kmh) { if (kmh !== this.kmh) { this.kmh = kmh; $('speed-n').textContent = kmh; } }
+
+  // 미니맵 크기: 모서리 손잡이를 끌거나 미니맵 위에서 휠을 굴려 바꾸고, 손잡이를 두 번 누르면 기본 크기로 돌아간다
+  bindMapSize() {
+    const box = $('mapbox'), cv = $('minimap'), grip = $('map-grip'), DEF = matchMedia('(pointer: coarse)').matches ? 116 : 150;
+    const set = (px, save = true) => {
+      const size = Math.round(Math.min(Math.min(innerWidth, innerHeight) - 90, Math.max(90, px)));
+      box.style.width = box.style.height = `${size}px`;
+      cv.width = cv.height = Math.round(size * Math.min(devicePixelRatio || 1, 2));
+      this.mapSize = size;
+      document.documentElement.style.setProperty('--map', `${size}px`);
+      if (save) { try { localStorage.setItem('campus_map_size', String(size)); } catch (e) { /* 무시 */ } }
+    };
+    let saved = NaN;
+    try { saved = parseFloat(localStorage.getItem('campus_map_size')); } catch (e) { /* 무시 */ }
+    set(isFinite(saved) ? saved : DEF, false);
+    let drag = null;
+    grip.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, size: this.mapSize }; });
+    grip.addEventListener('pointermove', (e) => { if (drag) set(drag.size + Math.max(drag.x - e.clientX, e.clientY - drag.y)); });
+    grip.addEventListener('pointerup', () => { drag = null; });
+    grip.addEventListener('dblclick', (e) => { e.stopPropagation(); set(DEF); this.toast('지도를 기본 크기로 되돌렸습니다.', 1600); });
+    grip.addEventListener('click', (e) => e.stopPropagation());
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); set(this.mapSize * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+    cv.addEventListener('click', () => this.open('map'));
+    addEventListener('resize', () => set(this.mapSize, false));
+  }
+
   open(name) { this.closeAll(); const p = $(`panel-${name}`); if (p) { p.classList.add('open'); if (name === 'map') this.drawBigMap(); } }
   toggle(name) { const p = $(`panel-${name}`); if (p && p.classList.contains('open')) this.closeAll(); else this.open(name); }
   toggleMap() { this.toggle('map'); }
@@ -160,7 +196,8 @@ export class UI {
   updateMap(x, z, heading, camYaw, others) {
     if (!this.map) return;
     this.last = { x, z, heading, others };
-    const cv = $('minimap'), g = cv.getContext('2d'), m = this.map, W = cv.width, view = 150; // 반경 150m
+    // 지도가 커지면 그만큼 넓은 범위를 보여 준다(기본 크기에서 반경 150m)
+    const cv = $('minimap'), g = cv.getContext('2d'), m = this.map, W = cv.width, view = Math.max(100, (this.mapSize || 150));
     const k = W / (2 * view);
     g.save();
     g.clearRect(0, 0, W, W);

@@ -123,6 +123,7 @@ export function textCanvas(text, opt = {}) {
   g.font = font;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
+  if (opt.stroke) { g.lineWidth = size * 0.16; g.lineJoin = 'round'; g.strokeStyle = opt.stroke; lines.forEach((l, i) => g.strokeText(l, w / 2, pad * 0.65 + lh * (i + 0.5))); }
   g.fillStyle = opt.color || '#ffffff';
   lines.forEach((l, i) => g.fillText(l, w / 2, pad * 0.65 + lh * (i + 0.5)));
   return c;

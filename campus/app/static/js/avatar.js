@@ -10,7 +10,7 @@ export const STYLES = [
 ];
 export const COLORS = ['#3b6fd4', '#1f8a70', '#d9534f', '#e0932b', '#8e5bd0', '#d4587f', '#3aa7c9', '#5b6472', '#f2f2f0', '#22262e'];
 export const EMOTES = { wave: '👋', cheer: '🙌', sit: '🪑', clap: '👏', heart: '❤️' };
-export const A = { IDLE: 0, WALK: 1, RUN: 2, JUMP: 3, SIT: 4 };
+export const A = { IDLE: 0, WALK: 1, RUN: 2, JUMP: 3, SIT: 4, DRIVE: 5 };
 
 const SKIN = 0xf0c8a0, HAIR = 0x24201d;
 const lam = (color) => new THREE.MeshLambertMaterial({ color });
@@ -139,6 +139,13 @@ export class Avatar {
     this.legL = lL.pivot; this.legR = lR.pivot; this.kneeL = lL.joint; this.kneeR = lR.joint;
   }
 
+  // 차를 타고 있으면 사람 대신 차를 보여 준다(차 모양은 main 이 Avatar.makeCar 로 넘겨준다)
+  setCar(on) {
+    if (on === !!this.car) return;
+    if (on && Avatar.makeCar) { this.car = Avatar.makeCar(this.color); this.group.add(this.car); this.body.visible = false; this.tag.position.y += 0.4; }
+    else if (this.car) { this.group.remove(this.car); this.car.material.dispose(); this.car = null; this.body.visible = true; this.tag.position.y -= 0.4; }
+  }
+
   setLook(color, style) {
     if (color === this.color && style === this.style) return;
     this.color = color; this.style = style;
@@ -174,6 +181,7 @@ export class Avatar {
     if (far) g.set(p1.x, p1.y, p1.z); else g.set(lerp(g.x, nx, 0.5), lerp(g.y, ny, 0.5), lerp(g.z, nz, 0.5));
     this.group.rotation.y = lerpAngle(this.group.rotation.y, lerpAngle(p0.r, p1.r, clamp(k, 0, 1)), 0.35);
     this.anim = p1.a;
+    this.setCar(this.anim === A.DRIVE);
     if (this.anim !== A.SIT && this.emote === 'sit') this.emote = null;
     if (this.anim === A.SIT) this.emote = 'sit';
   }

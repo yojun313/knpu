@@ -180,7 +180,7 @@ async def world_socket(ws: WebSocket):
                 me.z = _num(msg.get("z"), -HZ, HZ, me.z)
                 me.y = _num(msg.get("y"), -50, 600, me.y)
                 me.r = _num(msg.get("r"), -7, 7, me.r)
-                me.a = int(_num(msg.get("a"), 0, 4, 0))
+                me.a = int(_num(msg.get("a"), 0, 5, 0))
                 me.dirty = True
                 if not announced:
                     # 첫 위치를 받은 뒤에 알린다(시작 위치에 잠깐 겹쳐 보이지 않게)

@@ -281,6 +281,8 @@ FAR[inside] -= 30
 # ── 건물 ────────────────────────────────────────────────────────────────────────
 out_b = []
 for b in sorted(buildings, key=lambda b: b["id"]):
+    if OVERRIDES.get(str(b["id"]), {}).get("hidden"):
+        continue  # 실제로는 건물이 아닌 것(온실 · 앞이 트인 차고)
     t, pts = b["tags"], b["pts"]
     if area_of(pts) < 0:
         pts = pts[::-1]
@@ -305,8 +307,8 @@ for b in sorted(buildings, key=lambda b: b["id"]):
     cx, cz = centroid(pts)
     out_b.append({
         "id": b["id"], "name": name, "kind": kind, "levels": levels, "fh": fh,
-        "style": fix.get("style", "apart" if kind == "apartments" else "beige"), "frame": bool(fix.get("frame")),
-        "h": round(float(fix.get("height", levels * fh + (0 if kind in ("roof", "gazebo", "monument") else 1.2))), 1),
+        "style": fix.get("style", "apart" if kind == "apartments" else "beige"), "frame": bool(fix.get("frame")), "colonnade": bool(fix.get("colonnade")), "roof": fix.get("roof", ""),
+        "h": round(float(fix.get("height", levels * fh + (0 if kind in ("roof", "gazebo", "monument", "bridge") else 1.2))), 1),
         "base": round(b["base"] - HMIN, 2), "area": round(a), "c": [round(cx, 1), round(cz, 1)],
         "pts": rnd(pts, 2),
     })  # fmt: skip
@@ -466,6 +468,7 @@ world = {
     "stops": stops,
     "canopies": [{"pts": rnd(c["pts"]), "h": c["h"], "solar": c["solar"]} for c in canopies],
     "helipads": helipads,
+    "markers": manual.get("markers", []),
     "trees": trees,
     "lamps": lamps,
 }  # fmt: skip

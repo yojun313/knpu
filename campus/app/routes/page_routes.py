@@ -25,7 +25,26 @@ async def index_page(request: Request):
             "request": request,
             "username": user.get("name", ""),
             "home_url": public_url("homepage"),
+            "is_admin": user.get("role") == "admin",
         },
+    )
+
+
+@router.get("/admin")
+async def admin_page(request: Request):
+    """캠퍼스 관리 화면 — 관리자 계정만 열 수 있다."""
+    user = getattr(request.state, "user", None) or {}
+    if user.get("role") != "admin":
+        return templates.TemplateResponse(
+            request=request,
+            name="denied.html",
+            context={"request": request},
+            status_code=403,
+        )
+    return templates.TemplateResponse(
+        request=request,
+        name="admin.html",
+        context={"request": request, "username": user.get("name", "")},
     )
 
 

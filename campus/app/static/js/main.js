@@ -5,13 +5,15 @@ import { Avatar, A, COLORS } from './avatar.js';
 import { Net } from './net.js';
 import { UI } from './ui.js';
 import { clamp, lerp, lerpAngle } from './util.js';
+import { loadConfig, applyConfig } from './config.js';
 
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 동작한다 */ } },
 };
 const touch = matchMedia('(pointer: coarse)').matches;
-const settings = Object.assign({ quality: touch ? 'mid' : 'high', time: 'real', hour: 14, season: 'auto', tags: true }, store.get('campus_settings', {}));
+const userSet = store.get('campus_settings', {});
+const settings = Object.assign({ quality: touch ? 'mid' : 'high', time: 'real', hour: 14, season: 'auto', tags: true }, userSet);
 const profile = Object.assign({ color: COLORS[0], style: 'cadet' }, store.get('campus_profile', {}));
 const cfg = window.CAMPUS || {};
 // 주소로 시작 위치 · 시각을 정할 수 있다: ?x=120&z=-40&yaw=1.2&pitch=0.4&dist=30&hour=18 (저장하지 않는다)
@@ -32,10 +34,18 @@ async function load() {
   const data = await get('/static/data/world.json', 'json', '지도 데이터를 불러오는 중입니다');
   const terrain = await get('/static/data/terrain.bin', 'bin', '지형을 불러오는 중입니다');
   const far = await get('/static/data/far.bin', 'bin', '주변 산을 불러오는 중입니다');
-  return { data, terrain, far };
+  // 관리자가 고친 값(이름 · 층수 · 추가 건물 · 전체 설정)을 덧씌운다
+  const conf = await loadConfig();
+  applyConfig(data, conf);
+  return { data, terrain, far, conf };
 }
 
-function start({ data, terrain, far }) {
+function start({ data, terrain, far, conf }) {
+  const site = Object.assign({ walk_speed: 5.2, run_speed: 11.5, chat: true, welcome: '', time: 'real', hour: 14, season: 'auto' }, conf.settings || {});
+  // 사용자가 직접 고른 적이 없으면 관리자가 정한 기본 시각 · 계절을 따른다
+  if (!userSet.time && qn('hour') === null) { settings.time = site.time; settings.hour = site.hour; }
+  if (!userSet.season && !qs.get('season')) settings.season = site.season;
+  ui.applySite(site, conf.admin);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: settings.quality !== 'low', powerPreference: 'high-performance' });
@@ -60,8 +70,14 @@ function start({ data, terrain, far }) {
   const me = new Avatar(cfg.name || '나', profile.color, profile.style, true);
   scene.add(me.group);
   const pos = new THREE.Vector3(qn('x') ?? data.spawn[0], 0, qn('z') ?? data.spawn[1]);
+  // 주소로 받은 시작 위치가 물속이거나 건물 안이면 설 수 있는 자리로 옮긴다
+  if (world.inWater(pos.x, pos.z)) pos.set(data.spawn[0], 0, data.spawn[1]);
+  { const [sx, sz] = world.resolve(pos.x, pos.z, 0.5, 0); pos.x = sx; pos.z = sz; }
   pos.y = world.heightAt(pos.x, pos.z);
   let vy = 0, grounded = true, heading = Math.PI, auto = null, sitting = false;
+  let view = store.get('campus_view', 'third') === 'first' ? 'first' : 'third';   // 시점: 1인칭 / 3인칭
+  let car = null;                                                                   // 타고 있는 차
+  Avatar.makeCar = (color) => world.makeCar(color);
   // 정문에서 캠퍼스 안쪽을 바라보며 시작한다
   const cam = { yaw: Math.atan2(data.spawn[0], data.spawn[1]), pitch: 0.32, dist: 9, cur: 9 };
   heading = cam.yaw + Math.PI;
@@ -117,6 +133,8 @@ function start({ data, terrain, far }) {
     if (typing()) return;
     if (e.code === 'Enter') { ui.focusChat(); e.preventDefault(); return; }
     if (e.code === 'KeyM') { ui.toggleMap(); return; }
+    if (e.code === 'KeyV') { toggleView(); return; }
+    if (e.code === 'KeyF') { toggleCar(); return; }
     if (e.code === 'Escape') { ui.closeAll(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     keys.add(e.code);
@@ -150,7 +168,7 @@ function start({ data, terrain, far }) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    if (drag.moved) { cam.yaw -= dx * 0.0052; cam.pitch = clamp(cam.pitch + dy * 0.004, -0.2, 1.45); }
+    if (drag.moved) { cam.yaw -= dx * 0.0052; cam.pitch = clamp(cam.pitch + dy * 0.004, view === 'first' ? -1.2 : -0.2, 1.45); cam.held = performance.now(); }
   });
   const up = (e) => {
     ptrs.delete(e.pointerId);
@@ -160,7 +178,7 @@ function start({ data, terrain, far }) {
       const r = canvas.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const hit = ray.intersectObject(world.terrain, false)[0];
-      if (hit && hit.distance < 400) { auto = { x: hit.point.x, z: hit.point.z, t: 0 }; marker.position.set(hit.point.x, hit.point.y + 0.12, hit.point.z); marker.visible = true; sitting = false; }
+      if (hit && hit.distance < 400 && !car) { auto = { x: hit.point.x, z: hit.point.z, t: 0 }; marker.position.set(hit.point.x, hit.point.y + 0.12, hit.point.z); marker.visible = true; sitting = false; }
     }
     if (!ptrs.size) drag = null;
   };
@@ -169,6 +187,31 @@ function start({ data, terrain, far }) {
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0011), 2.2, 170); }, { passive: false });
 
   const stick = ui.joystick();
+  function toggleView() {
+    view = view === 'first' ? 'third' : 'first';
+    store.set('campus_view', view);
+    if (view === 'first') cam.pitch = clamp(cam.pitch, -1.2, 1.2) * 0.3; else cam.pitch = Math.max(cam.pitch, 0.18);
+    ui.setView(view);
+    ui.toast(view === 'first' ? '1인칭 시점입니다. (V 로 전환)' : '3인칭 시점입니다. (V 로 전환)', 1800);
+  }
+  function toggleCar() {
+    if (car) {
+      // 내린다: 차 왼쪽으로 한 걸음
+      scene.remove(car.mesh); car.mesh.material.dispose(); car = null;
+      const [x, z] = world.resolve(pos.x + Math.cos(heading) * 1.7, pos.z - Math.sin(heading) * 1.7, 0.42, pos.y);
+      pos.x = x; pos.z = z; me.group.visible = true;
+      ui.setCar(false);
+    } else {
+      car = { mesh: world.makeCar(profile.color), speed: 0 };
+      scene.add(car.mesh); me.group.visible = false; auto = null; marker.visible = false; sitting = false;
+      cam.dist = Math.max(cam.dist, 9);
+      ui.setCar(true);
+      ui.toast('차에 탔습니다. W·S 로 가속·후진, A·D 로 방향을 바꿉니다. F 로 내립니다.', 4200);
+    }
+  }
+  ui.on('view', toggleView);
+  ui.on('car', toggleCar);
+  ui.setView(view);
   ui.on('jump', () => { if (grounded) { vy = 8.2; grounded = false; sitting = false; } });
   ui.on('emote', (k) => { if (k === 'sit') { sitting = !sitting; auto = null; } else { sitting = false; me.play(k); } net.send({ t: 'e', k }); });
   ui.on('chat', (text) => net.send({ t: 'c', m: text }));
@@ -180,7 +223,8 @@ function start({ data, terrain, far }) {
     me.tag.visible = settings.tags;
   });
   ui.on('teleport', (x, z) => {
-    [x, z] = world.resolve(x, z, 0.5, world.heightAt(x, z));
+    [x, z] = world.resolve(x, z, 0.5, 0);
+    if (world.inWater(x, z)) { ui.toast('물 위로는 이동할 수 없습니다.'); return; }
     pos.set(x, world.heightAt(x, z), z); vy = 0; auto = null; marker.visible = false; sitting = false;
     cam.cur = cam.dist;
   });
@@ -195,15 +239,74 @@ function start({ data, terrain, far }) {
     else if (a.name) places.push({ name: a.name, x: cx, z: cz });
   });
   for (const p of places) if (p.inside) { const [x, z] = world.resolve(p.x, p.z, 3, 0); p.x = x; p.z = z; }
+  for (const p of data.extraPlaces || []) places.push({ name: p.name, x: p.x, z: p.z });
+  for (const m of data.markers || []) { const b = data.buildings.find((x) => x.id === m.building); if (b) places.unshift({ name: m.title, x: (b.door || b.c)[0], z: (b.door || b.c)[1], inside: !b.door }); }
   ui.setMap(world.mapCanvas(), world.hx, world.hz, places);
 
   // ── 한 프레임 ─────────────────────────────────────────────────────────────────
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  // 후처리(높음 · 보통 화질): 틈새 그늘(AO) → 밝은 빛 번짐 → 색 보정 → 계단 현상 제거. 불러오지 못하면 그냥 그린다.
+  let composer = null, bloom = null;
+  (async () => {
+    if (settings.quality === 'low' || qs.get('post') === '0') return;
+    try {
+      const [{ EffectComposer }, { N8AOPass }, { UnrealBloomPass }, { OutputPass }, { SMAAPass }] = await Promise.all([
+        import('three/addons/postprocessing/EffectComposer.js'), import('n8ao'), import('three/addons/postprocessing/UnrealBloomPass.js'),
+        import('three/addons/postprocessing/OutputPass.js'), import('three/addons/postprocessing/SMAAPass.js'),
+      ]);
+      const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
+      const c = new EffectComposer(renderer);
+      const ao = new N8AOPass(scene, camera, w, h);
+      Object.assign(ao.configuration, { aoRadius: 2.6, distanceFalloff: 1.0, intensity: 2.6, gammaCorrection: false, halfRes: true, color: new THREE.Color(0x0a1022) });
+      ao.setQualityMode(settings.quality === 'high' ? 'Medium' : 'Low');
+      bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.2, 0.6, 1.7);
+      c.addPass(ao); c.addPass(bloom); c.addPass(new OutputPass()); c.addPass(new SMAAPass(w * pr, h * pr));
+      composer = c;
+    } catch (e) { console.warn('후처리를 불러오지 못해 기본 방식으로 그립니다.', e); }
+  })();
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
   const clock = new THREE.Clock(), tmp = new THREE.Vector3(), target = new THREE.Vector3(), camRay = new THREE.Raycaster();
   let time = 0, lastTimeSet = -1, frames = 0, fpsT = 0, slow = 0, mapT = 1;
 
+  function drive(dt) {
+    let gas = 0, steer = 0, brake = false;
+    if (!typing()) {
+      if (keys.has('KeyW') || keys.has('ArrowUp')) gas += 1;
+      if (keys.has('KeyS') || keys.has('ArrowDown')) gas -= 1;
+      if (keys.has('KeyD') || keys.has('ArrowRight')) steer += 1;
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) steer -= 1;
+      brake = keys.has('Space');
+    }
+    gas += -stick.y; steer += stick.x;
+    gas = clamp(gas, -1, 1); steer = clamp(steer, -1, 1);
+    const top = keys.has('ShiftLeft') || keys.has('ShiftRight') || ui.runHeld ? 24 : 15;      // 초당 m (약 86 / 54 km/h)
+    if (gas > 0) car.speed += (car.speed < 0 ? 22 : 8.5) * gas * dt;
+    else if (gas < 0) car.speed += (car.speed > 0 ? 22 : 6) * gas * dt;
+    else car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), 3.5 * dt);
+    if (brake) car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), 30 * dt);
+    car.speed = clamp(car.speed, -6, top);
+    // 속도가 있어야 방향이 바뀐다(제자리 회전 없음). 후진 때는 반대로 돈다
+    heading -= steer * 1.9 * dt * clamp(Math.abs(car.speed) / 5, 0, 1) * Math.sign(car.speed || 1);
+    const fx = Math.sin(heading), fz = Math.cos(heading);
+    const wx = pos.x + fx * car.speed * dt, wz = pos.z + fz * car.speed * dt;
+    let [nx, nz] = world.resolve(wx, wz, 1.45, pos.y);
+    if (world.inWater(nx, nz)) { nx = pos.x; nz = pos.z; car.speed = 0; }
+    if (Math.hypot(nx - wx, nz - wz) > 0.02) car.speed *= Math.pow(0.02, dt);                 // 부딪히면 급히 느려진다
+    pos.x = nx; pos.z = nz; pos.y = world.heightAt(nx, nz);
+    // 차체를 땅의 기울기에 맞춘다
+    const hf = world.heightAt(nx + fx * 1.4, nz + fz * 1.4), hb = world.heightAt(nx - fx * 1.4, nz - fz * 1.4);
+    const hl = world.heightAt(nx + fz * 0.8, nz - fx * 0.8), hr = world.heightAt(nx - fz * 0.8, nz + fx * 0.8);
+    car.mesh.position.set(nx, (hf + hb + hl + hr) / 4 + 0.02, nz);
+    car.mesh.rotation.set(-Math.atan2(hf - hb, 2.8), heading, Math.atan2(hr - hl, 1.6));
+    me.group.position.copy(pos); me.group.rotation.y = heading;
+    // 달리는 동안에는 카메라가 차 뒤로 돌아온다(마우스로 둘러보는 중에는 그대로 둔다)
+    if (Math.abs(car.speed) > 1.5 && !drag && performance.now() - (cam.held || 0) > 1500) cam.yaw = lerpAngle(cam.yaw, heading + Math.PI, 1 - Math.exp(-dt * 2.6));
+    ui.setSpeed(Math.round(Math.abs(car.speed) * 3.6));
+    net.setState(pos.x, pos.y, pos.z, heading, A.DRIVE);
+  }
+
   function step(dt) {
+    if (car) { drive(dt); return; }
     // 방향: 카메라가 보는 쪽이 앞
     let fwd = 0, right = 0;
     if (!typing()) {
@@ -230,7 +333,7 @@ function start({ data, terrain, far }) {
     let anim = A.IDLE;
     if (mag > 0.05) {
       mx /= Math.max(mag, 1); mz /= Math.max(mag, 1);
-      const speed = (run ? 11.5 : 5.2) * Math.min(1, mag);
+      const speed = (run ? site.run_speed : site.walk_speed) * Math.min(1, mag);
       const ox = pos.x, oz = pos.z;
       let [nx, nz] = world.resolve(pos.x + mx * speed * dt, pos.z + mz * speed * dt, 0.42, pos.y);
       if (world.inWater(nx, nz)) { nx = ox; nz = oz; }
@@ -247,13 +350,26 @@ function start({ data, terrain, far }) {
     if (sitting && anim === A.IDLE) anim = A.SIT;
     me.anim = anim;
     me.emote = sitting ? 'sit' : me.emote === 'sit' ? null : me.emote;
+    if (view === 'first') heading = cam.yaw + Math.PI;      // 1인칭에서는 몸이 보는 쪽을 따라 돈다
     me.group.position.copy(pos);
     me.group.rotation.y = heading;
     net.setState(pos.x, pos.y, pos.z, heading, anim);
   }
 
   function placeCamera(dt) {
-    target.set(pos.x, pos.y + 1.55, pos.z);
+    if (view === 'first') {
+      // 1인칭: 눈(또는 운전석) 높이에서 바라보는 방향으로
+      const cp1 = Math.cos(cam.pitch), fx = Math.sin(heading), fz = Math.cos(heading);
+      if (car) camera.position.set(pos.x + fx * 0.25 + fz * 0.36, car.mesh.position.y + 1.2, pos.z + fz * 0.25 - fx * 0.36);
+      else camera.position.set(pos.x, pos.y + 1.64, pos.z);
+      target.set(camera.position.x - Math.sin(cam.yaw) * cp1, camera.position.y - Math.sin(cam.pitch), camera.position.z - Math.cos(cam.yaw) * cp1);
+      camera.lookAt(target);
+      me.body.visible = false; me.tag.visible = false;
+      return;
+    }
+    me.tag.visible = settings.tags;
+    if (car) car.mesh.visible = true;
+    target.set(pos.x, pos.y + (car ? 1.35 : 1.55), pos.z);
     const cp = Math.cos(cam.pitch);
     tmp.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
     let want = cam.dist;
@@ -288,7 +404,7 @@ function start({ data, terrain, far }) {
     placeCamera(dt);
     world.update(elapsed, time, camera, pos);
     if (marker.visible) { marker.scale.setScalar(1 + Math.sin(time * 6) * 0.12); marker.material.opacity = 0.6 + Math.sin(time * 6) * 0.25; }
-    renderer.render(scene, camera);
+    if (composer) { bloom.strength = lerp(0.1, 0.55, world.night); composer.render(); } else renderer.render(scene, camera);
     mapT += elapsed;
     if (mapT > 0.1) { mapT = 0; ui.updateMap(pos.x, pos.z, heading, cam.yaw, [...others.values()].map((o) => [o.group.position.x, o.group.position.z, o.color, o.name])); }
     // 계속 느리면 화질을 낮추라고 한 번 알려 준다
@@ -301,6 +417,7 @@ function start({ data, terrain, far }) {
   // 첫 화면을 한 번 그려 셰이더를 준비한 뒤 가림막을 걷는다
   step(0.016); placeCamera(1); world.update(0, 0, camera, pos); renderer.render(scene, camera);
   ui.ready(qs.get('help') === '0');
+  if (site.welcome) ui.toast(site.welcome, 8000);
   frame();
 }
 
