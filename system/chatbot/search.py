@@ -37,7 +37,7 @@ class BM25:
             self.tf.append((c, len(toks)))
             df.update(c.keys())
         n = max(len(docs), 1)
-        self.avg = sum(l for _, l in self.tf) / n if docs else 1
+        self.avg = sum(ln for _, ln in self.tf) / n if docs else 1
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
 
     def search(

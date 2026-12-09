@@ -1443,6 +1443,17 @@ html body .ai-send {
 }
 html body .btn.primary:hover,
 html body .btn.btn-primary:hover { background: var(--ud-primary) !important; color: #fff !important; box-shadow: 0 10px 28px rgba(139, 92, 246, .38) !important; }
+/* 지우기·위험 동작 버튼은 공통 버튼 색에 덮이지 않게 빨간 계열로 둔다 */
+html body .btn.danger,
+html body .btn.btn-danger {
+  background: rgba(220, 38, 38, .08) !important;
+  border-color: rgba(220, 38, 38, .35) !important;
+  color: #dc2626 !important;
+}
+html body .btn.danger:hover,
+html body .btn.btn-danger:hover { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+html[data-ui-theme-mode="dark"] body .btn.danger,
+html[data-ui-theme-mode="dark"] body .btn.btn-danger { color: #f87171 !important; border-color: rgba(248, 113, 113, .4) !important; }
 html body .btn:disabled, html body .ai-send:disabled { opacity: .45; box-shadow: none !important; }
 html body .option-btn, html body .modal-tab { border-radius: var(--ud-r-sm) !important; }
 html body .option-btn.active { background: var(--ud-active-bg) !important; color: var(--ud-active-fg) !important; border-color: var(--ud-active-line) !important; }
@@ -1541,11 +1552,16 @@ html body .ctx-menu { border-radius: 14px !important; }
 @media (max-width: 1100px) {
   html body .rail,
   html body #side {
-    background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent) !important;
+    /* 그래프 글자가 비쳐 보이지 않게 불투명한 바탕 위에 테마 색을 깐다(유리 테마의 반투명 색 포함) */
+    background: linear-gradient(var(--sidebar-bg), var(--sidebar-bg)), #f4f6fa !important;
     box-shadow: 0 0 40px rgba(5, 7, 15, .35) !important;
     /* 사이트 상단 바(z 100)보다 위에 — 서랍 머리가 바에 가려지지 않게 */
     z-index: 160 !important;
     padding-top: env(safe-area-inset-top, 0px);
+  }
+  html[data-ui-theme-mode="dark"] body .rail,
+  html[data-ui-theme-mode="dark"] body #side {
+    background: linear-gradient(var(--sidebar-bg), var(--sidebar-bg)), #0f131c !important;
   }
   html body #mobileBackdrop { z-index: 150 !important; }
 }
@@ -1587,14 +1603,22 @@ html body .knpu-service-header .top-nav-link.active { background: rgba(255,255,2
 html[data-ui-nav="autohide"] body .top-header.knpu-service-header { position: fixed !important; top: 0; left: 0; right: 0; }
 @media (max-width: 600px) {
   html body .top-header.knpu-service-header { gap: 10px !important; padding: 0 12px !important; }
+  /* 로고 그림(1151x200)의 왼쪽 원형 엠블럼만 보이게 — 높이 34px 일 때 원 지름이 약 34px.
+     38px 로 자르면 오른쪽 글자 조각이 세로 줄처럼 비친다. */
   html body .knpu-service-header > a[data-knpu-service="homepage"] {
-    width: 38px !important; max-width: 38px !important; flex: 0 0 38px !important;
-    overflow: hidden !important;
+    width: 34px !important; max-width: 34px !important; flex: 0 0 34px !important;
+    overflow: hidden !important; border-radius: 50% !important;
   }
   html body .knpu-service-header .top-header-logo {
     width: auto !important; max-width: none !important; height: 34px !important;
   }
-  html body .knpu-service-header .top-nav-link { padding: 7px 9px !important; }
+  /* 메뉴가 옆으로 밀린다는 것을 알 수 있게 양 끝을 흐리게 */
+  html body .knpu-service-header .top-nav {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+    padding: 0 14px 0 6px !important;
+  }
+  html body .knpu-service-header .top-nav-link { padding: 8px 10px !important; }
 }
 html body .rail { display: flex; flex-direction: column; }
 html body .rail .sb-top { padding: 18px 16px 14px; border-bottom: 1px solid var(--ud-line); flex-shrink: 0; }
@@ -1873,6 +1897,7 @@ pre.st-code[hidden] { display: none; }
 .gpu-collapse-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px 0 7px;border:0;background:transparent;color:var(--sidebar-muted,var(--muted));font:inherit;font-weight:700;cursor:pointer;text-align:left}
 .gpu-collapse-toggle:hover{color:var(--sidebar-text,var(--text))}
 .gpu-collapse-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (pointer: coarse){.gpu-collapse-toggle{min-height:36px;padding:8px 0}}
 .gpu-widget :is(#gpuBody,#gpu-body)[hidden]{display:none!important}
 
 /* 사이드바 맨 위 서비스 로고는 공간만 차지하므로 숨긴다. 로고만 있던 윗칸(crawler·admin)은 통째로 접는다. */

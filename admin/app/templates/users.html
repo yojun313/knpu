@@ -9,7 +9,7 @@
 
     <div class="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
         <div class="relative w-full sm:w-80">
-            <input type="text" id="userSearch" name="user_filter" onkeyup="filterUsers()" placeholder="아이디, 이름, 이메일 검색..." autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore
+            <input type="text" id="userSearch" name="user_filter" oninput="filterUsers()" placeholder="아이디, 이름, 이메일 검색..." autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore
                    class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none transition">
             <svg class="absolute right-3 top-2.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </div>
@@ -74,21 +74,19 @@
 </div>
 {% endif %}
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-    <div class="card p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40">
-        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Total Users</div>
+<div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+    <div class="card p-4 sm:p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 min-w-0">
+        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-wider sm:tracking-widest mb-2">Total Users</div>
         <div class="text-3xl font-black text-white tracking-tighter">{{ users|length }}</div>
     </div>
-    <div class="card p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40">
-        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Active Admins</div>
+    <div class="card p-4 sm:p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 min-w-0">
+        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-wider sm:tracking-widest mb-2">Active Admins</div>
         <div class="text-3xl font-black text-blue-500 tracking-tighter">
-            {% set admin_count = 0 %}
-            {% for u in users %}{% if u.role == 'admin' %}{% set admin_count = admin_count + 1 %}{% endif %}{% endfor %}
-            {{ admin_count }}
+            {{ users|selectattr("role", "equalto", "admin")|list|length }}
         </div>
     </div>
-    <div class="card p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 sm:col-span-2 lg:col-span-1">
-        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Pending Approval</div>
+    <div class="card p-4 sm:p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 min-w-0">
+        <div class="text-zinc-500 text-[10px] font-bold uppercase tracking-wider sm:tracking-widest mb-2">Pending Approval</div>
         <div class="text-3xl font-black text-amber-400 tracking-tighter">{{ pending_users|length }}</div>
     </div>
 </div>
@@ -187,6 +185,11 @@
                     </td>
                 </tr>
                 {% endfor %}
+                {% if users %}
+                <tr id="userSearchEmpty" style="display: none;">
+                    <td colspan="6" class="p-12 text-center text-sm text-zinc-500">검색 결과가 없습니다.</td>
+                </tr>
+                {% endif %}
             </tbody>
         </table>
     </div>
@@ -198,10 +201,15 @@
         const query = document.getElementById('userSearch').value.toLowerCase();
         const rows = document.getElementsByClassName('user-row');
 
+        let shown = 0;
         for (let row of rows) {
             const searchData = row.getAttribute('data-search').toLowerCase();
-            row.style.display = searchData.includes(query) ? "" : "none";
+            const match = searchData.includes(query);
+            row.style.display = match ? "" : "none";
+            if (match) shown++;
         }
+        const empty = document.getElementById('userSearchEmpty');
+        if (empty) empty.style.display = shown > 0 ? 'none' : '';
     }
 
     // 클립보드 복사 (UID 등)

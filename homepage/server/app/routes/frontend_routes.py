@@ -112,12 +112,12 @@ def _discord_link_page(title: str, message: str, ok: bool) -> HTMLResponse:
 <title>{title}</title>
 <style>
   body {{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-    background:#111827; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
-  .card {{ max-width:420px; padding:2.2rem; border-radius:16px; background:#1f2937; text-align:center;
+    padding:1.25rem; box-sizing:border-box; background:#111827; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
+  .card {{ max-width:420px; width:100%; box-sizing:border-box; padding:2.2rem 1.6rem; border-radius:16px; background:#1f2937; text-align:center;
     box-shadow:0 10px 40px rgba(0,0,0,.4); }}
   .icon {{ font-size:2.4rem; margin-bottom:.6rem; }}
   h1 {{ font-size:1.15rem; margin:0 0 .6rem; color:{color}; }}
-  p {{ font-size:.9rem; color:#9ca3af; line-height:1.5; margin:0; }}
+  p {{ font-size:.9rem; color:#9ca3af; line-height:1.5; margin:0; word-break:keep-all; }}
 </style></head>
 <body><div class="card">
   <div class="icon">{"✅" if ok else "⚠️"}</div>

@@ -149,7 +149,7 @@
       gap: 0.5rem;
     }
 
-    .account-card h2 i {
+    .account-card h2 i, .account-card h2 svg.svg-inline--fa {
       color: var(--bs-primary);
       font-size: 0.95rem;
     }
@@ -312,7 +312,7 @@
       padding: 6rem 0;
     }
 
-    #account-loading i {
+    #account-loading i, #account-loading svg.svg-inline--fa {
       font-size: 1.4rem;
       margin-bottom: 0.5rem;
       display: block;
@@ -417,7 +417,7 @@
                   <input type="password" class="form-control" id="pw-new" required minlength="8"
                     autocomplete="new-password" />
                 </div>
-                <button type="submit" class="btn btn-outline-dark btn-sm">비밀번호 변경</button>
+                <button type="submit" class="btn btn-account-primary text-white">비밀번호 변경</button>
               </form>
         </div>
       </div>
@@ -434,7 +434,7 @@
           <button type="button" class="btn btn-outline-dark btn-sm" id="passkey-add-btn">
             <i class="fa-solid fa-plus me-1"></i>새 패스키 등록
           </button>
-          <div class="passkey-item-meta mt-2" id="passkey-hint" style="display:none;font-size:0.75rem;color:#adb5bd;">
+          <div class="passkey-item-meta mt-2" id="passkey-hint" style="display:none;font-size:0.78rem;color:#6c757d;">
             이 기기에서 지문·얼굴 인식을 바로 쓸 수 없는 것 같습니다. USB 보안키가 있다면 꽂고 시도하거나,
             휴대폰에 저장된 패스키를 쓰려면 등록 시 뜨는 창에서 "다른 기기 사용"을 선택해 QR코드를 스캔해 주시기 바랍니다.
           </div>

@@ -52,6 +52,8 @@
     /* 1024px 미만(모바일/태블릿 세로)에서는 도메인 테이블 및 경로 서브테이블을 세로 카드형으로
        재배치해서 Actions(경로 추가/삭제) 버튼을 보려고 가로 스크롤할 필요가 없게 한다. */
     @media (max-width: 1023px) {
+        /* 아래의 display:block 규칙이 접힌 경로 행(.hidden)을 다시 보이게 만들지 않도록 */
+        #nginxDomainTable tr.hidden { display: none !important; }
         #nginxDomainTable thead { display: none; }
         #nginxDomainTable, #nginxDomainTable tbody, #nginxDomainTable tr { display: block; width: 100%; }
         #nginxDomainTable { white-space: normal; }
@@ -67,6 +69,7 @@
             letter-spacing: 0.05em; color: var(--muted, #71717a); margin-bottom: 2px;
         }
         #nginxDomainTable tr.domain-row > td.nginx-cell-domain { width: 100%; order: -1; }
+        #nginxDomainTable tr.domain-row > td.nginx-cell-domain::before { display: none; }
 
         /* 폴더 머리글도 같은 방식으로 카드화 */
         #nginxDomainTable tbody.folder-group { display: block; width: 100%; }

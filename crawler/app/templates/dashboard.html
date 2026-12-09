@@ -261,6 +261,15 @@
             flex-wrap: wrap;
         }
         .form-row + .form-row { margin-top: 10px; }
+        /* 2단 배치의 왼쪽 칸(최대 460px)에서는 날짜 한 줄, 우선순위·속도·버튼 한 줄로
+           정리한다(그대로 두면 속도 칸만 다음 줄로 밀려 버튼 옆에 홀로 남는다). */
+        #create-form { container-type: inline-size; }
+        @container (max-width: 560px) {
+            #create-form .f-crawler, #create-form .f-option { flex: 1 1 140px; width: auto; }
+            #create-form .date-pair { flex: 1 0 100%; }
+            #create-form .date-pair .field { flex: 1; min-width: 0; }
+            #create-form .date-pair .field input { width: 100%; }
+        }
 
         .f-crawler  { width: 148px; flex-shrink: 0; }
         .f-option   { width: 172px; flex-shrink: 0; }
@@ -326,6 +335,20 @@
             display: none;
             border: 1px solid transparent;
         }
+        .crawler-toast {
+            position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 10001;
+            transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+            width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 10px;
+            word-break: keep-all; overflow-wrap: anywhere; text-align: center;
+            background: linear-gradient(var(--ok-soft), var(--ok-soft)), var(--surface);
+            color: var(--ok); border: 1px solid #86efac;
+            font-size: 13px; font-weight: 700; line-height: 1.45; box-shadow: 0 10px 30px rgba(11,18,38,.18);
+            transition: opacity .2s ease, transform .2s ease;
+        }
+        .crawler-toast.is-err { background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--surface); color: var(--danger); border-color: #fda29b; }
+        .crawler-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        /* 휴대폰에서는 오른쪽 아래 챗봇 버튼과 겹치지 않게 그 위로 띄운다 */
+        @media (max-width: 640px) { .crawler-toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
         .status-ok  { display: block; background: var(--ok-soft);      color: var(--ok);      border-color: #86efac; }
         .status-err { display: block; background: var(--danger-soft);   color: var(--danger);  border-color: #fda29b; }
 
@@ -356,6 +379,7 @@
 
         .op-btn {
             height: 36px;
+            min-width: 34px;
             padding: 0 10px;
             border: 1px solid var(--line);
             border-radius: 7px;
@@ -435,7 +459,9 @@
         .search-op-del:hover { filter: brightness(0.93); }
 
         /* ── Cards ────────────────────────────────────── */
-        .cards { display: grid; gap: 10px; }
+        /* minmax(0,1fr): 긴 키워드(한 줄 말줄임)가 그리드 칸을 패널 밖으로 밀어내
+           진행률·중단 버튼이 잘리던 문제를 막는다. */
+        .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 
         .card {
             background: var(--surface);
@@ -541,11 +567,12 @@
             display: block;
             font-size: 13px;
             color: var(--ink);
-            word-break: break-all;
+            overflow-wrap: anywhere;
             font-weight: 700;
         }
 
         .detail-val.mono {
+            word-break: break-all;
             font-size: 11px;
             letter-spacing: 0.3px;
             color: var(--muted);
@@ -762,7 +789,12 @@
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
         .modal-head h3 { font-size: 15px; color: var(--ink); word-break: break-word; }
-        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); line-height: 1; flex-shrink: 0; }
+        .modal-close {
+            background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; flex-shrink: 0;
+            width: 34px; height: 34px; margin: -6px -8px -6px 0; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--ink); }
         .modal-body { padding: 18px 20px; }
 
         .log-box { max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
@@ -841,8 +873,8 @@
 
         /* ── Responsive ───────────────────────────────── */
         @media (max-width: 960px) {
-            .f-crawler { width: 130px; }
-            .f-option  { width: 150px; }
+            .f-crawler { width: 150px; }
+            .f-option  { width: 170px; }
             .progress-bar { width: 110px; }
         }
 
@@ -878,25 +910,39 @@
            버튼이 여러 줄로 쌓이면서 다른 열 텍스트가 줄바꿈으로 뭉개져 다운로드 버튼만
            도드라져 보이는 문제가 있어, 일반 모바일 레이아웃(640px)보다 넓은 범위까지
            카드 형태를 적용한다. */
-        @media (max-width: 900px) {
-            /* .db-table-wrap으로 스코프를 좁힌 이유: 미리보기 모달(.preview-table-wrap)의
-               데이터 테이블은 카드로 풀면 안 되고 가로 스크롤 테이블로 남아야 한다. */
+        /* 넓은 화면의 2단 배치에서도 DB 칸 폭이 좁으면(사이드바 펼친 1440px 화면 등)
+           표의 키워드 열이 한 글자씩 세로로 쪼개지고 액션 버튼이 잘린다.
+           그래서 화면 폭이 아니라 표 영역 자체의 폭(container query)으로 카드 전환을 정한다.
+           .db-table-wrap으로 범위를 좁힌 이유: 미리보기 모달(.preview-table-wrap)의
+           데이터 테이블은 카드로 풀면 안 되고 가로 스크롤 테이블로 남아야 한다. */
+        .db-table-wrap { container-type: inline-size; }
+        @container (max-width: 980px) {
             .db-table-wrap table, .db-table-wrap thead, .db-table-wrap tbody,
             .db-table-wrap th, .db-table-wrap td, .db-table-wrap tr { display: block; }
             .db-table-wrap thead { display: none; }
-            .db-table-wrap tbody tr { border-bottom: 1px solid var(--line); padding: 10px 6px; }
-            .db-table-wrap tbody tr:hover { background: none; }
-            .db-table-wrap tbody td { border: none; padding: 4px 6px; word-break: break-word; }
-            .db-table-wrap tbody td:before { content: attr(data-label); font-size: 9px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 1px; }
-            .actions-cell {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 6px;
+            .db-table-wrap tbody tr {
+                display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+                gap: 8px 14px; padding: 14px 16px; border-bottom: 1px solid var(--line);
             }
-            .actions-cell .btn { text-align: center; padding: 8px 6px; }
-            /* 마지막 줄에 버튼이 하나만 남으면(1개 또는 3개 총) 어색하게 반쪽만
-               차지하지 않도록 전체 너비로 늘린다. */
-            .actions-cell .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .db-table-wrap tbody td { border: none; padding: 0; min-width: 0; word-break: break-word; }
+            .db-table-wrap tbody td:before {
+                content: attr(data-label); font-size: 10px; font-weight: 700; color: var(--muted);
+                display: block; margin-bottom: 2px;
+            }
+            /* 키워드를 카드 제목처럼 맨 위 한 줄 전체에 둔다 */
+            .db-table-wrap tbody td.keyword-cell { order: -1; grid-column: 1 / -1; font-size: 14px; line-height: 1.4; }
+            .db-table-wrap tbody td.keyword-cell:before { display: none; }
+            .db-table-wrap tbody td[data-label="액션"] { grid-column: 1 / -1; margin-top: 2px; }
+            .db-table-wrap tbody td[data-label="액션"]:before { display: none; }
+            .db-table-wrap tbody td[colspan] { grid-column: 1 / -1; }
+            .db-table-wrap tbody td[colspan]:before { display: none; }
+            .db-table-wrap .requester-cell { white-space: normal; }
+            .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+            .actions-cell .btn { flex: 1 1 84px; text-align: center; justify-content: center; padding: 8px 6px; }
+        }
+        /* 카드 폭이 넉넉하면 상태·크롤러·요청자·날짜·크기·시작을 한 줄에 둔다(한 칸만 다음 줄로 밀리지 않게) */
+        @container (min-width: 600px) and (max-width: 980px) {
+            .db-table-wrap tbody tr { grid-template-columns: .7fr 1fr .8fr 1.7fr .8fr 1.3fr; }
         }
 
         @media (max-width: 420px) {
@@ -1256,7 +1302,7 @@
   </aside>
   <div id="crawlerRailBackdrop" class="crawler-rail-backdrop" hidden></div>
   <main class="crawler-main">
-    <div class="crawler-page-head"><button id="crawlerMobileRailBtn" class="crawler-mobile-rail-btn" type="button" aria-controls="crawlerSidebar" aria-expanded="false" aria-label="크롤러 메뉴 열기">☰</button></div>
+    <div class="crawler-page-head"><button id="crawlerMobileRailBtn" class="crawler-mobile-rail-btn" type="button" aria-controls="crawlerSidebar" aria-expanded="false" aria-label="크롤러 메뉴 열기">☰</button><div class="crawler-page-title"><strong>Crawler</strong><span>Data Collection</span></div></div>
 <div class="container">
   <div class="layout-grid">
     <div class="col-left">
@@ -1676,6 +1722,27 @@
         setTimeout(() => { el.className='status-box'; el.textContent=''; }, 3800);
     }
 
+    // 모달 안이나 DB 목록에서 누른 동작의 결과는 위쪽 작업 추가 폼의 상태 상자가
+    // 모달·스크롤에 가려 보이지 않으므로, 화면 아래쪽에 떠 있는 알림으로 보여 준다.
+    let toastTimer = null;
+    function notify(msg, isErr=false) {
+        let el = document.getElementById('crawler-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'crawler-toast';
+            el.className = 'crawler-toast';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.toggle('is-err', !!isErr);
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), isErr ? 5000 : 3800);
+    }
+    const NET_ERR = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.';
+
     async function submitJob(e) {
         e.preventDefault();
         const keyword = buildKeyword();
@@ -1698,9 +1765,12 @@
         if (body.start_day > body.end_day) {
             setStatus('시작일은 종료일보다 늦을 수 없습니다.', true); return;
         }
-        const res  = await fetch('/api/jobs/submit', {
-            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
-        });
+        let res;
+        try {
+            res = await fetch('/api/jobs/submit', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+            });
+        } catch (err) { setStatus(NET_ERR, true); return; }
         const data = await res.json().catch(()=>({}));
         if (!res.ok) { setStatus(data.detail||'작업 추가에 실패했습니다.', true); return; }
         setStatus(`작업이 추가되었습니다: ${data.job_id}`);
@@ -1916,14 +1986,19 @@
 
     async function stopJob(jobId) {
         if (!confirm('크롤링을 중단하시겠습니까?')) return;
-        await fetch(`/api/jobs/${jobId}/stop`, {method:'POST'});
+        try {
+            const res = await fetch(`/api/jobs/${jobId}/stop`, {method:'POST'});
+            if (!res.ok) { const d = await res.json().catch(()=>({})); notify(d.detail || '중단에 실패했습니다.', true); }
+        } catch (e) { notify(NET_ERR, true); }
     }
 
     async function deleteJob(jobId) {
         if (!confirm('작업을 삭제하시겠습니까?')) return;
-        const res = await fetch(`/api/jobs/${jobId}`, {method:'DELETE'});
-        if (!res.ok) { const d=await res.json().catch(()=>({})); setStatus(d.detail||'삭제에 실패했습니다.', true); return; }
-        setStatus(`작업 ${jobId} 삭제 완료`);
+        let res;
+        try { res = await fetch(`/api/jobs/${jobId}`, {method:'DELETE'}); }
+        catch (e) { notify(NET_ERR, true); return; }
+        if (!res.ok) { const d=await res.json().catch(()=>({})); notify(d.detail||'삭제에 실패했습니다.', true); return; }
+        notify(`작업 ${jobId} 삭제 완료`);
     }
 
     function formatDate(d) {
@@ -1973,9 +2048,16 @@
         if (q) params.set('q', q);
         if (mine) params.set('mine', 'true');
 
-        const res = await fetch(`/api/db-list?${params}`);
-        if (!res.ok) { setStatus('DB 목록을 불러오지 못했습니다.', true); return; }
-        const data = await res.json();
+        let res, data;
+        try {
+            res = await fetch(`/api/db-list?${params}`);
+            data = res.ok ? await res.json() : null;
+        } catch (e) { data = null; }
+        if (!data) {
+            document.getElementById('db-tbody').innerHTML =
+                '<tr><td colspan="8"><div class="empty">DB 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.</div></td></tr>';
+            return;
+        }
 
         totalDbPages = Math.max(1, Math.ceil(data.total / dbPerPage));
         document.getElementById('total-count').textContent = `${data.total}건`;
@@ -2064,7 +2146,10 @@
             { label: 'DB명', val: d.name, mono: true },
             { label: '상태', val: MANAGER_STATUS_TEXT[d.status] || d.status },
             { label: '크롤러', val: d.crawlType || CRAWL_OBJECTS[d.crawlObject] || '-' },
-            { label: '옵션', val: String(d.crawlOption) },
+            { label: '옵션', val: (() => {
+                const obj = d.crawlObject ?? dbRowsByUid.get(uid)?.crawlObject;
+                return obj ? getOptionLabel(Number(obj), Number(d.crawlOption)) : String(d.crawlOption ?? '-');
+            })() },
             { label: '속도', val: String(d.crawlSpeed ?? '-') },
             { label: '요청자', val: d.requester },
             { label: '날짜 범위', val: `${formatDate(d.startDate)} ~ ${formatDate(d.endDate)}` },
@@ -2223,7 +2308,7 @@
         const startDate = document.getElementById('save-start-date').value.trim();
         const endDate = document.getElementById('save-end-date').value.trim();
         if (dateOption === 'part' && (!/^\d{8}$/.test(startDate) || !/^\d{8}$/.test(endDate))) {
-            setStatus('기간 지정 시 시작일/종료일을 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true);
+            notify('기간 지정 시 시작일/종료일을 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true);
             return;
         }
 
@@ -2338,27 +2423,30 @@
             const input = prompt(`이미 완료된 크롤링입니다. 이어서 수집할 새 종료일을 입력해 주시기 바랍니다 (YYYYMMDD)\n현재 종료일: ${formatDate(currentEndDay)}`, '');
             if (!input) return;
             endDate = input.trim();
-            if (!/^\d{8}$/.test(endDate)) { setStatus('종료일은 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return; }
+            if (!/^\d{8}$/.test(endDate)) { notify('종료일은 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return; }
         } else {
             const input = prompt(`이어받기 종료일 (YYYYMMDD). 비워두면 원래 종료일(${formatDate(currentEndDay)}) 그대로 사용합니다.`, '');
             if (input === null) return;
             const trimmed = input.trim();
             if (trimmed) {
-                if (!/^\d{8}$/.test(trimmed)) { setStatus('종료일은 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return; }
+                if (!/^\d{8}$/.test(trimmed)) { notify('종료일은 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return; }
                 endDate = trimmed;
             }
         }
 
         if (!confirm('마지막으로 완료한 날짜 다음날부터, 같은 파일에 이어서 크롤링을 재개하시겠습니까?')) return;
         if (btn) btn.disabled = true;
-        const res = await fetch(`/api/jobs/resume/${dbUid}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ end_date: endDate }),
-        });
+        let res;
+        try {
+            res = await fetch(`/api/jobs/resume/${dbUid}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ end_date: endDate }),
+            });
+        } catch (e) { notify(NET_ERR, true); if (btn) btn.disabled = false; return; }
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { setStatus(data.detail || '이어받기에 실패했습니다.', true); if (btn) btn.disabled = false; return; }
-        setStatus(`이어받기 시작됨: ${data.job_id}`);
+        if (!res.ok) { notify(data.detail || '이어받기에 실패했습니다.', true); if (btn) btn.disabled = false; return; }
+        notify(`이어받기 시작됨: ${data.job_id}`);
     }
 
     /* ══════════════ 재크롤링 (기존 데이터 삭제 후 처음부터 다시) ══════════════ */
@@ -2392,26 +2480,29 @@
         const endDate   = document.getElementById('recrawl-end').value.trim();
 
         if (!/^\d{8}$/.test(startDate) || !/^\d{8}$/.test(endDate)) {
-            setStatus('날짜는 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return;
+            notify('날짜는 YYYYMMDD 형식으로 입력해 주시기 바랍니다.', true); return;
         }
         if (endDate < startDate) {
-            setStatus('종료일이 시작일보다 빠릅니다.', true); return;
+            notify('종료일이 시작일보다 빠릅니다.', true); return;
         }
         if (!confirm(`"${row.keyword}" 의 기존 데이터와 로그를 모두 삭제하고\n${formatDate(startDate)} ~ ${formatDate(endDate)} 범위로 처음부터 다시 크롤링합니다.\n\n되돌릴 수 없습니다. 계속하시겠습니까?`)) return;
 
         const btn = document.getElementById('recrawl-submit');
         btn.disabled = true;
-        const res = await fetch(`/api/jobs/recrawl/${recrawlUid}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ start_date: startDate, end_date: endDate }),
-        });
+        let res;
+        try {
+            res = await fetch(`/api/jobs/recrawl/${recrawlUid}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ start_date: startDate, end_date: endDate }),
+            });
+        } catch (e) { notify(NET_ERR, true); btn.disabled = false; return; }
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { setStatus(data.detail || '재크롤링에 실패했습니다.', true); btn.disabled = false; return; }
+        if (!res.ok) { notify(data.detail || '재크롤링에 실패했습니다.', true); btn.disabled = false; return; }
 
         closeRecrawlModal();
         // 큐가 차 있으면 바로 시작하지 않으므로("Queued Jobs"에서 대기), 시작이 아니라 접수로 안내한다
-        setStatus(`재크롤링 접수됨 (기존 데이터 삭제 완료) — job ${data.job_id}`);
+        notify(`재크롤링 접수됨 (기존 데이터 삭제 완료) — job ${data.job_id}`);
         loadDbList();
     }
 
@@ -2419,10 +2510,13 @@
         const row = dbRowsByUid.get(uid) || {};
         if (!confirm(`"${row.keyword}" DB를 완전히 삭제하시겠습니까?\n(파일과 기록이 전부 삭제되며 되돌릴 수 없습니다)`)) return;
         if (btn) btn.disabled = true;
-        const res = await fetch(`/api/db-list/${uid}`, { method: 'DELETE' });
+        let res;
+        try {
+            res = await fetch(`/api/db-list/${uid}`, { method: 'DELETE' });
+        } catch (e) { notify(NET_ERR, true); if (btn) btn.disabled = false; return; }
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { setStatus(data.detail || '삭제에 실패했습니다.', true); if (btn) btn.disabled = false; return; }
-        setStatus('삭제되었습니다.');
+        if (!res.ok) { notify(data.detail || '삭제에 실패했습니다.', true); if (btn) btn.disabled = false; return; }
+        notify('삭제되었습니다.');
         loadDbList();
     }
 

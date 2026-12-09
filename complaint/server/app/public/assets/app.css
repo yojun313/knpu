@@ -497,3 +497,22 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -0.03em; line-height: 1.3; color: va
 .type-group-title { font-size: 14px; font-weight: 800; color: var(--muted); margin: 22px 0 10px; }
 .type-group-title:first-child { margin-top: 0; }
 .callout > div > div + div { margin-top: 4px; }
+
+/* 모바일 다듬기 */
+.preview-touch { display: grid; gap: 12px; }
+.law-card .law-meta a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 2px; }
+@media (max-width: 640px) {
+  .stepper { flex-wrap: nowrap; gap: 6px; }
+  .stepper .bar { flex: 1; min-width: 10px; width: auto; }
+  .stepper .s:not(.on) .lbl { display: none; }
+  .resume-banner { flex-wrap: wrap; }
+  .resume-banner .grow { flex: 1 1 calc(100% - 40px); }
+  .resume-banner .btn-soft { flex: 1; }
+  .result-hero { padding: 18px; gap: 14px; }
+  .result-hero > .row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .result-hero > .row .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .result-links { flex-direction: column; align-items: stretch; gap: 4px; }
+  .result-links .btn { justify-content: flex-start; }
+  .step4 { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; padding: 16px; }
+  .step4 .num { grid-row: span 2; margin: 0; }
+}

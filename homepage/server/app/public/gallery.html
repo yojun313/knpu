@@ -132,7 +132,8 @@
       border: none;
       transition: transform 0.3s ease;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      margin-bottom: 30px;
+      /* 한 줄의 카드 높이를 맞춘다(제목이 두 줄인 카드만 길어지던 문제). 줄 간격은 열의 mb-4가 맡는다 */
+      height: 100%;
       background: #fff;
       cursor: pointer;
       position: relative;
@@ -153,6 +154,22 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    /* 밝은 사진 위에서도 닫기 버튼이 보이도록 어두운 원형 배경을 깐다 */
+    .gallery-modal-close {
+      z-index: 10;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.55);
+      background-size: 0.85rem;
+      opacity: 1;
+    }
+
+    .gallery-modal-close:hover {
+      background-color: rgba(0, 0, 0, 0.75);
     }
 
     .gallery-compact-badge {
@@ -230,7 +247,8 @@
       color: white;
       padding: 20px;
       font-family: "Montserrat", sans-serif;
-      background: rgba(0, 0, 0, 0.75);
+      /* 반투명이면 모달 뒤 페이지 글자(검색창 등)가 설명 뒤로 비쳐 읽기 어려웠다 */
+      background: #16191c;
       border-radius: 0 0 5px 5px;
       max-height: 30vh;
       overflow-y: auto;
@@ -323,12 +341,12 @@
         <div class="col-lg-4 col-md-6">
           <label class="form-label fw-bold small text-uppercase" for="gallery-search">Search</label>
           <div class="input-group">
-            <select id="gallery-search-scope" class="form-select form-select-sm">
+            <select id="gallery-search-scope" class="form-select form-select-sm filter-scope-select" aria-label="검색 범위">
               <option value="all">제목+본문</option>
               <option value="title">제목</option>
               <option value="content">본문</option>
             </select>
-            <input type="text" id="gallery-search" class="form-control" placeholder="검색어를 입력해 주시기 바랍니다…" />
+            <input type="text" id="gallery-search" class="form-control form-control-sm" placeholder="검색어 입력" />
           </div>
         </div>
         <div class="col-lg-4 col-md-6">
@@ -339,7 +357,7 @@
             <button type="button" class="btn btn-outline-primary btn-sm gallery-view-btn" data-view="full">전체보기</button>
           </div>
         </div>
-        <div class="col-lg-4 col-md-12 d-flex align-items-center gap-2">
+        <div class="col-lg-4 col-md-12 d-flex align-items-center justify-content-lg-end flex-wrap gap-2">
           <button type="button" class="btn btn-dark btn-sm" id="gallery-calendar-btn">
             <i class="fas fa-calendar-days me-1"></i>날짜로 찾기
           </button>
@@ -361,8 +379,8 @@
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
         <div class="modal-body">
-          <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
-            data-bs-dismiss="modal" aria-label="Close" style="z-index: 10;"></button>
+          <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-2 gallery-modal-close"
+            data-bs-dismiss="modal" aria-label="닫기"></button>
           <div id="postCarousel" class="carousel slide">
             <div class="carousel-indicators" id="postCarouselIndicators"></div>
             <div class="carousel-inner" id="postCarouselInner"></div>

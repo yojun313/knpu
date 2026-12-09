@@ -63,3 +63,10 @@ body{margin:0;font-family:'Malgun Gothic','Pretendard',-apple-system,sans-serif;
   .no-print{display:none!important}
   #sheet{box-shadow:none;margin:0;padding:0;max-width:none}
 }
+
+/* 좁은 화면 미리보기 — '인쇄' 버튼 글자가 두 줄로 갈라지고, A4 여백(18mm)이 그대로 남아 본문이 좁던 것 */
+.print-toolbar button{white-space:nowrap;flex-shrink:0}
+@media screen and (max-width:640px){
+  .print-toolbar{padding:10px 12px;gap:10px}
+  #sheet{margin:0 auto 40px;padding:20px 14px;min-height:0;box-shadow:none}
+}

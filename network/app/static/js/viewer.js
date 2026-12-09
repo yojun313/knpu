@@ -271,6 +271,7 @@
     try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_FOLDERS_KEY) || '[]')); }
     catch (e) { return new Set(); }
   })();
+  var adminAutoExpandedFor = null;
   var expandedAdminUsers = new Set(); // 관리자 "모든 사용자 보기" 그룹 펼침 상태 — 새로고침 전까지만 유지
 
   function isAdminAllMode() { return isAdmin && localStorage.getItem(ADMIN_ALL_KEY) === '1'; }
@@ -319,7 +320,8 @@
       + '<button class="ri-btn" data-act="move" title="폴더로 이동">📁</button>'
       + '<button class="ri-btn" data-act="rename" title="이름 변경">✎</button>'
       + '<button class="ri-btn danger" data-act="delete" title="삭제">🗑</button>'
-      + '</span>';
+      + '</span>'
+      + '<button class="ri-more" type="button" data-act="more" title="프로젝트 메뉴" aria-label="프로젝트 메뉴">⋯</button>';
     item.innerHTML =
       '<span class="ri-dot" style="background:' + railDotColor(idx) + '">' + esc(railInitial(label.title.replace(/^[^\p{L}\p{N}]+/u, ""))) + '</span>'
       + '<span class="ri-main"><span class="ri-name">' + esc(label.title) + '</span>'
@@ -339,6 +341,12 @@
       });
       item.querySelector('[data-act="props"]').addEventListener('click', function (e) {
         e.stopPropagation(); showProjectProperties(p);
+      });
+      // 터치 화면용 '⋯' 버튼: 우클릭 메뉴와 같은 메뉴를 버튼 아래에 연다.
+      item.querySelector('[data-act="more"]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var r = e.currentTarget.getBoundingClientRect();
+        openRailCtxMenu(r.right - 180, r.bottom + 4, p, item);
       });
       item.querySelector('[data-act="move"]').addEventListener('click', function (e) {
         e.stopPropagation(); openMoveFolderMenu(e.clientX, e.clientY, p);
@@ -450,6 +458,11 @@
     uids.forEach(function (uid) {
       var g = groups[uid];
       var userGroup = document.createElement('div');
+      // 지금 연 프로젝트의 사용자 그룹은 처음 한 번 펼쳐 둔다(이후 접으면 그대로 둔다).
+      if (projectId && adminAutoExpandedFor !== projectId && g.projects.some(function (p) { return p.project_id === projectId; })) {
+        expandedAdminUsers.add(uid);
+        adminAutoExpandedFor = projectId;
+      }
       userGroup.className = 'user-group' + (expandedAdminUsers.has(uid) ? '' : ' collapsed');
 
       var header = document.createElement('div');
@@ -1553,14 +1566,22 @@
     var N = fnodes.length, E = fedges.length;
     var deg = {}; fnodes.forEach(function (n) { deg[n.id] = 0; });
     var wsum = 0;
-    fedges.forEach(function (e) { if (deg[e.from] != null) deg[e.from]++; if (deg[e.to] != null) deg[e.to]++; wsum += e.value; });
+    // 필터된 원본 엣지는 source/target/weight 를 쓴다(vis 표시용 엣지는 from/to/value).
+    function eFrom(e) { return e.source != null ? e.source : e.from; }
+    function eTo(e) { return e.target != null ? e.target : e.to; }
+    fedges.forEach(function (e) {
+      var a = eFrom(e), b = eTo(e);
+      if (deg[a] != null) deg[a]++; if (deg[b] != null) deg[b]++;
+      wsum += Number(e.weight != null ? e.weight : e.value) || 0;
+    });
     var isolated = 0; fnodes.forEach(function (n) { if (deg[n.id] === 0) isolated++; });
     var density = N > 1 ? (2 * E) / (N * (N - 1)) : 0;
     var avgDeg = N > 0 ? (2 * E) / N : 0;
     var parent = {}; fnodes.forEach(function (n) { parent[n.id] = n.id; });
     function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
     fedges.forEach(function (e) {
-      if (parent[e.from] != null && parent[e.to] != null) { var a = find(e.from), b = find(e.to); if (a !== b) parent[a] = b; }
+      var f = eFrom(e), t = eTo(e);
+      if (parent[f] != null && parent[t] != null) { var a = find(f), b = find(t); if (a !== b) parent[a] = b; }
     });
     var roots = {}; fnodes.forEach(function (n) { roots[find(n.id)] = true; });
     var comps = Object.keys(roots).length;
@@ -1683,6 +1704,14 @@
     legend.innerHTML = html;
   }
 
+  // 0.009446723596559 처럼 긴 소수는 유효숫자 6자리로 줄여 보여 준다(정확한 값은 title).
+  function fmtMetric(v) {
+    var num = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!isFinite(num)) return String(v);
+    if (Number.isInteger(num)) return num.toLocaleString();
+    return String(Number(num.toPrecision(6)));
+  }
+
   function showDetail(n) {
     if (!currentVisibleIds[n.id]) {
       document.getElementById('detail').innerHTML = '<div class="empty">현재 필터에 의해<br>숨겨진 노드입니다</div>';
@@ -1694,7 +1723,7 @@
     var info = n.info || {};
     Object.keys(info).forEach(function (k) {
       if (info[k] == null) return;
-      h += '<div class="metric"><span>' + (mnames[k] || k) + '</span><span>' + info[k] + '</span></div>';
+      h += '<div class="metric"><span>' + esc(mnames[k] || k) + '</span><span title="' + escAttr(info[k]) + '">' + esc(fmtMetric(info[k])) + '</span></div>';
     });
     h += '<div class="btn-row" style="margin-top:14px">'
       + '<button class="btn btn-sm" data-ego="1" data-node="' + n.id + '" style="flex:1">이웃만 보기</button>'
@@ -2424,6 +2453,7 @@
   document.getElementById('aiReportModal').addEventListener('click', function (event) {
     if (event.target.id === 'aiReportModal') closeAiReportModal();
   });
+  updateAiFields();
   refreshActiveAiJobs();
   setInterval(refreshActiveAiJobs, 3000);
   initJobs();

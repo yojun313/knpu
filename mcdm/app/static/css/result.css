@@ -20,11 +20,13 @@
   color:var(--text-strong);margin-bottom:4px}
 .consensus-item .ci-w{font-variant-numeric:tabular-nums;color:var(--sidebar-muted);font-weight:600}
 .consensus-item .ci-outliers{font-size:11.5px;color:var(--danger)}
+/* '극단값 없음'은 문제가 아니므로 경고색 대신 흐린 글자 */
+.consensus-item .ci-outliers.none{color:var(--sidebar-muted)}
 
 .cr-table{width:100%;font-size:12.5px;border-collapse:collapse}
 .cr-table th{text-align:left;padding:8px 14px;font-size:10.5px;color:var(--sidebar-muted);
   text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--sidebar-border)}
-.cr-table td{padding:7px 14px;border-bottom:1px solid var(--sidebar-border)}
+.cr-table td{padding:7px 14px;border-bottom:1px solid var(--sidebar-border);line-height:1.45;vertical-align:middle}
 .cr-table .cr-bad{color:var(--danger);font-weight:700}
 .cr-table .cr-ok{color:var(--success);font-weight:700}
 .cr-table .muted{color:var(--sidebar-muted);font-weight:400}
@@ -50,13 +52,13 @@
 .pr-sec .group-cr-list{border-bottom:none;padding:0}
 
 /* 대안 합성 과정 (4.2) */
-.alt-breakdown{padding:4px 14px 12px}
+.alt-breakdown{padding:4px 16px 12px}
 .alt-bd{border-top:1px solid var(--sidebar-border);padding:6px 0}
 .alt-bd summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text-strong);
   list-style:none;padding:4px 0}
 .alt-bd summary::-webkit-details-marker{display:none}
-.alt-bd summary::before{content:'\25B8 ';color:var(--sidebar-muted)}
-.alt-bd[open] summary::before{content:'\25BE '}
+.alt-bd summary::before{content:'\25B8\00a0';color:var(--sidebar-muted)}
+.alt-bd[open] summary::before{content:'\25BE\00a0'}
 .alt-bd summary .muted{font-weight:400;color:var(--sidebar-muted)}
 .alt-bd-table{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0 8px}
 .alt-bd-table th{text-align:right;padding:5px 8px;color:var(--sidebar-muted);font-size:10px;
@@ -83,6 +85,10 @@
 .sens-form{display:flex;gap:8px;padding:14px 16px 4px;flex-wrap:wrap;align-items:center}
 .sens-form select{flex:1;min-width:160px}
 .sens-form input{width:90px}
+/* 민감도 입력칸이 브라우저 기본 모양(각진 테두리·여백 없음)으로 남아 옆 select 와 어긋나던 것 */
+.sens-form select,.sens-form input,.pr-toolbar select{padding:8px 11px;border-radius:8px;border:1px solid var(--sidebar-border);
+  background:var(--sidebar-bg);color:var(--text-strong);font-size:13px;font-family:inherit;min-height:38px}
+.sens-form select:focus,.sens-form input:focus,.pr-toolbar select:focus{outline:none;border-color:var(--accent)}
 
 /* ── 결과 범위 선택(수집 회차 × 라운드) ── */
 .scope-picker{position:relative}
@@ -109,3 +115,14 @@
 .demo-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .demo-chip b{font-variant-numeric:tabular-nums}
 .demo-num{font-size:12.5px;color:var(--sidebar-muted)}
+
+/* 개인별 CR 표 — 좁은 화면에서 '[대안] Test1' 과 'CR / 기준'이 두 줄로 갈라져 행 높이가 들쭉날쭉하던 것.
+   줄바꿈 없이 두고 표만 가로로 스크롤한다. */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cr-table th,.cr-table td{white-space:nowrap}
+@media (max-width:640px){
+  .cr-table th,.cr-table td{padding:7px 10px}
+  .wc-row{grid-template-columns:minmax(0,96px) minmax(0,1fr) 50px;gap:8px}
+}
+/* 개인별 결과 안의 막대 차트가 카드 패딩+차트 패딩으로 두 번 들여쓰기 되던 것 */
+.pr-body .weight-chart{padding:8px 0}

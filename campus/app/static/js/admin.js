@@ -13,8 +13,14 @@ const view = { x: 120, z: -60, s: 0.9 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function rebuild() { data = applyConfig(clone(world), { ...cfg, _keepHidden: true }); draw(); }
 function touch() { dirty = true; $('btn-save').disabled = false; $('status').textContent = '저장하지 않은 변경이 있습니다'; rebuild(); }
+const errText = (e) => (e instanceof TypeError ? '서버에 연결하지 못했습니다' : e.message);
 function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
-function setMode(m, label) { mode = m; $('mode').hidden = !m; $('mode').textContent = label || ''; $('map').style.cursor = m ? 'crosshair' : 'grab'; }
+function setMode(m, label) {
+  mode = m; $('mode').hidden = !m; $('map').style.cursor = m ? 'crosshair' : 'grab';
+  $('mode').innerHTML = m ? `<span>${esc(label || '')}</span><button type="button" id="mode-cancel">취소 (Esc)</button>` : '';
+  if (m) $('mode-cancel').onclick = () => setMode(null);
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode) setMode(null); });
 
 // ── 지도 ────────────────────────────────────────────────────────────────────────
 const cv = $('map'), g = cv.getContext('2d');
@@ -71,7 +77,11 @@ cv.addEventListener('pointerup', (e) => {
   const hit = [...data.buildings].reverse().find((b) => inPoly(x, z, b.pts));
   selected = hit ? hit.id : null; tab = hit ? 'building' : tab; draw(); render();
 });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); view.s = Math.min(6, Math.max(0.25, view.s * Math.exp(-e.deltaY * 0.0012))); draw(); }, { passive: false });
+const zoom = (k) => { view.s = Math.min(6, Math.max(0.25, view.s * k)); draw(); };
+cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+$('zoom-in').onclick = () => zoom(1.4);
+$('zoom-out').onclick = () => zoom(1 / 1.4);
+if (matchMedia('(pointer: coarse)').matches) $('maphint').textContent = '건물을 눌러 고릅니다 · 끌어서 이동 · ± 단추로 확대';
 addEventListener('resize', draw);
 
 // 중심 · 가로 · 세로 · 회전(도)으로 네모 꼭짓점을 만든다 / 꼭짓점에서 되돌린다
@@ -208,12 +218,15 @@ $('btn-save').onclick = async () => {
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `오류 ${res.status}`);
     cfg = await res.json(); dirty = false; $('status').textContent = '저장했습니다. 3D 화면을 새로 고치면 반영됩니다.'; toast('저장했습니다.');
     rebuild(); render();
-  } catch (e) { $('btn-save').disabled = false; toast(`저장하지 못했습니다: ${e.message}`); }
+  } catch (e) { $('btn-save').disabled = false; toast(`저장하지 못했습니다: ${errText(e)}`); }
 };
 $('btn-reset').onclick = async () => {
   if (!confirm('저장된 설정을 모두 지우고 기본 모습으로 되돌리시겠습니까? 되돌릴 수 없습니다.')) return;
-  const res = await fetch('/api/admin/config', { method: 'DELETE', credentials: 'same-origin' });
-  if (res.ok) { cfg = await res.json(); dirty = false; selected = null; $('btn-save').disabled = true; $('status').textContent = '기본 모습으로 되돌렸습니다.'; rebuild(); render(); } else toast('되돌리지 못했습니다.');
+  try {
+    const res = await fetch('/api/admin/config', { method: 'DELETE', credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`오류 ${res.status}`);
+    cfg = await res.json(); dirty = false; selected = null; $('btn-save').disabled = true; $('status').textContent = '기본 모습으로 되돌렸습니다.'; rebuild(); render();
+  } catch (e) { toast(`되돌리지 못했습니다: ${errText(e)}`); }
 };
 addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 

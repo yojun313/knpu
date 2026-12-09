@@ -1,5 +1,11 @@
 .console-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
 @media (max-width:900px){.console-layout{grid-template-columns:1fr}}
+/* .table-card+.table-card{margin-top:14px} 가 그리드 두 번째 칸만 내려 두 카드 위쪽이 어긋나던 것 */
+.console-layout>.table-card{min-width:0}
+.console-layout>.table-card+.table-card{margin-top:0}
+/* 문항 수정 목록이 아주 길어 아래 '섹션별 진행' 카드가 한참 밀려나던 것 — 넓은 화면에선 카드 안에서 스크롤 */
+@media (min-width:901px){.live-matrices{max-height:calc(100vh - 260px);overflow-y:auto}}
+@media (max-width:900px){.live-matrices{max-height:70vh;overflow-y:auto;overscroll-behavior:contain}}
 
 .resp-table{padding:6px}
 .resp-row{display:grid;grid-template-columns:20px 1fr 90px 70px;gap:10px;align-items:center;
@@ -16,7 +22,7 @@
 .resp-row .rr-cr.ok{color:var(--success)}
 .resp-row .rr-cr.bad{color:var(--danger)}
 .resp-row .rr-actions{display:flex;gap:4px;justify-content:flex-end}
-.resp-row .rr-act{width:22px;height:22px;border-radius:6px;border:1px solid var(--sidebar-border);
+.resp-row .rr-act{width:28px;height:28px;border-radius:6px;border:1px solid var(--sidebar-border);
   background:transparent;color:var(--sidebar-muted);cursor:pointer;font-size:12px;line-height:1;
   display:flex;align-items:center;justify-content:center}
 .resp-row .rr-act:hover{background:var(--sidebar-panel2);color:var(--text-strong)}
@@ -24,7 +30,7 @@
 /* ── 섹션 응답자별 액션 ── */
 .section-row-actions{display:flex;gap:4px}
 .sr-act{border:1px solid var(--sidebar-border);background:transparent;color:var(--sidebar-muted);
-  border-radius:6px;padding:3px 7px;font-size:10.5px;cursor:pointer;white-space:nowrap}
+  border-radius:6px;padding:5px 8px;font-size:10.5px;cursor:pointer;white-space:nowrap}
 .sr-act:hover{background:var(--sidebar-panel2);color:var(--text-strong)}
 
 .live-matrices{padding:14px 16px}
@@ -47,8 +53,9 @@
 #sectionTable{overflow-x:auto}
 @media (max-width:640px){
   .console-layout{min-width:0}
-  .resp-row{grid-template-columns:12px minmax(0,1fr) auto;gap:7px;padding:10px 6px}
-  .resp-row .rr-actions{grid-column:2 / -1;justify-content:flex-start;flex-wrap:wrap}
+  /* 아이콘 버튼(최대 2개)은 같은 줄 오른쪽에 — 따로 한 줄을 차지하면 행마다 빈 공간이 컸다 */
+  .resp-row{grid-template-columns:12px minmax(0,1fr) auto auto;gap:7px;padding:10px 6px}
+  .resp-row .rr-actions{flex-wrap:nowrap}
   .resp-row .rr-act{width:36px;height:36px}
   .section-grid{min-width:520px}
   #sectionTable{max-width:100%;-webkit-overflow-scrolling:touch}
@@ -56,3 +63,7 @@
 }
 .section-grid select[data-mv-role="vector"]{min-width:64px}
 .section-grid select:disabled{opacity:.35}
+
+/* 섹션 '가장 어긋난 쌍' 경고 — .warn-item 스타일이 designer.css 에만 있어 콘솔에선 큰 맨글자로 보이던 것 */
+#sectionWorstPairs .warn-item{background:rgba(224,138,46,.1);border:1px solid rgba(224,138,46,.3);
+  color:var(--warn);border-radius:10px;padding:8px 12px;font-size:12px;margin-bottom:6px}

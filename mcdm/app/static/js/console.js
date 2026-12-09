@@ -76,7 +76,8 @@
   // 새로고침해야 지금 무슨 섹션이 열려 있는지 알 수 있었다(요청사항).
   function syncSectionToActive() {
     const m = activeSectionMatrix();
-    if (!sessionStarted || !m) return;
+    // 모든 섹션이 끝난 뒤(활성 섹션 없음)에도 아래 표가 비지 않게 현재 선택된 섹션을 그린다.
+    if (!sessionStarted || !m) { loadSectionSnapshot(); return; }
     const sel = document.getElementById('sectionMatrixSelect');
     if (sel.value !== m.group_id) sel.value = m.group_id;
     loadSectionSnapshot();
@@ -245,7 +246,7 @@
         '<button class="sr-act" data-act="request-revision" data-rid="' + r.respondent_id + '">재조정 요청</button>' +
         '</div></td>';
       return '<tr><td>' + ahpEsc(r.label) + ' <span class="muted">(' + r.answered_pairs + '/' + r.total_pairs + ')</span></td>' +
-        '<td class="' + crCls + '">' + (r.cr === null || r.cr === undefined ? '-' : r.cr.toFixed(3)) + '</td>' + cells + actions + '</tr>';
+        '<td class="' + crCls + '">' + (r.cr === null || r.cr === undefined ? '-' : (Math.abs(r.cr) < 0.0005 ? 0 : r.cr).toFixed(3)) + '</td>' + cells + actions + '</tr>';
     }).join('');
 
     box.innerHTML = rows

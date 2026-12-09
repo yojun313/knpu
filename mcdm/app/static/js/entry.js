@@ -58,7 +58,7 @@
     if (m.children.length <= 2) return { text: '비교 불필요', cls: 'badge muted' };
     if (answeredCount < m.pairs.length) return { text: '미완료 (' + answeredCount + '/' + m.pairs.length + ')', cls: 'badge muted' };
     if (cr === null || cr === undefined) return { text: '완료 (CR 없음)', cls: 'badge muted' };
-    return { text: 'CR ' + cr.toFixed(3), cls: 'badge ' + (cr <= 0.1 ? 'ok' : 'danger') };
+    return { text: 'CR ' + (Math.abs(cr) < 0.0005 ? 0 : cr).toFixed(3), cls: 'badge ' + (cr <= 0.1 ? 'ok' : 'danger') };
   }
 
   function applyCrBadge(groupId, cr, answeredCount) {
@@ -85,7 +85,7 @@
     updateSubmitButton();
     renderDemoEdit();
     if (!resp) {
-      box.innerHTML = '<p style="color:var(--sidebar-muted);font-size:12.5px">왼쪽에서 응답자를 선택해 주시기 바랍니다.</p>';
+      box.innerHTML = '<p style="color:var(--sidebar-muted);font-size:12.5px">응답자 목록에서 응답자를 선택해 주시기 바랍니다.</p>';
       return;
     }
     if (!grid.groups.length) {

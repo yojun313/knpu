@@ -150,6 +150,9 @@ html[data-ui-theme="mesh"] select option{background:var(--mesh-base);color:var(-
 .btn{background:var(--sidebar-panel2);color:var(--text-strong);border:1px solid var(--sidebar-border);
   padding:9px 14px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;
   font-family:inherit;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+a.btn{text-decoration:none}
+/* .btn 의 display:inline-flex 가 hidden 속성을 이겨, 숨겨야 할 버튼(예: 콘솔의 '설문 시작')이 보이던 것 */
+[hidden]{display:none!important}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
 .btn:active{transform:translateY(0)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -186,6 +189,7 @@ html[data-ui-theme="mesh"] select option{background:var(--mesh-base);color:var(-
 .callout{border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.6}
 .callout[hidden]{display:none}
 .callout.warn{background:rgba(224,138,46,.1);color:var(--warn);border:1px solid rgba(224,138,46,.3)}
+.callout:not(.warn){background:var(--sidebar-panel2);color:var(--sidebar-text);border:1px solid var(--sidebar-border)}
 
 /* ── 모달 ── */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);
@@ -275,7 +279,7 @@ label.method-adv{display:flex;align-items:center;gap:8px;margin-top:10px;font-si
   font-size:10.5px;color:var(--sidebar-muted);opacity:.85}
 .proj-card .pc-actions{display:flex;gap:4px;margin-top:12px;padding-top:10px;
   border-top:1px solid var(--sidebar-border)}
-.proj-card .pc-actions button{height:26px;padding:0 8px;border:1px solid var(--sidebar-border);
+.proj-card .pc-actions button{height:30px;min-width:30px;padding:0 8px;border:1px solid var(--sidebar-border);
   border-radius:7px;background:transparent;color:var(--sidebar-muted);cursor:pointer;font-size:11.5px;
   display:flex;align-items:center;justify-content:center;gap:3px}
 .proj-card .pc-actions button[data-act="delete"]{margin-left:auto}
@@ -324,6 +328,10 @@ label.method-adv{display:flex;align-items:center;gap:8px;margin-top:10px;font-si
 @media (max-width:640px){.matrix-child-row{grid-template-columns:1fr}}
 .matrix-child-row .mc-name{font-size:12.5px;font-weight:700;color:var(--text-strong);padding-top:9px}
 .matrix-block .field{margin-bottom:0}
+.matrix-child-row textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:8px;
+  border:1px solid var(--sidebar-border);background:var(--sidebar-bg);color:var(--text-strong);
+  font-size:13px;font-family:inherit;line-height:1.5;resize:vertical}
+.matrix-child-row textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--overlay-hover)}
 
 /* ── 수집 카드 ── */
 .coll-card{background:var(--sidebar-bg);border:1px solid var(--sidebar-border);border-radius:14px;padding:16px}
@@ -353,9 +361,10 @@ label.method-adv{display:flex;align-items:center;gap:8px;margin-top:10px;font-si
 .demo-opts-editor{margin-top:10px;padding-left:6px;border-left:2px solid var(--sidebar-border);
   display:flex;flex-direction:column;gap:6px}
 .demo-opt-row{display:flex;gap:6px;align-items:center}
-.demo-opt-row .demo-opt-label{flex:1;padding:6px 9px;border-radius:6px;border:1px solid var(--sidebar-border);
+.demo-opt-row .btn{flex:0 0 auto;justify-content:center;min-width:30px}
+.demo-opt-row .demo-opt-label{flex:1;min-width:0;padding:6px 9px;border-radius:6px;border:1px solid var(--sidebar-border);
   background:var(--sidebar-bg);color:var(--text-strong);font-size:12.5px}
-.demo-opt-row .demo-opt-code{width:80px;padding:6px 9px;border-radius:6px;border:1px solid var(--sidebar-border);
+.demo-opt-row .demo-opt-code{width:80px;flex:0 0 auto;min-width:0;padding:6px 9px;border-radius:6px;border:1px solid var(--sidebar-border);
   background:var(--sidebar-bg);color:var(--text-strong);font-size:12.5px}
 
 /* 사이드바 너비 조절 손잡이 (오른쪽 경계) — 다른 KNPU 뷰어와 같은 동작 */
@@ -395,3 +404,16 @@ label.method-adv{display:flex;align-items:center;gap:8px;margin-top:10px;font-si
   .proj-card .pc-actions{flex-wrap:wrap}
   .proj-card .pc-actions button{min-height:36px}
 }
+
+/* 인구통계 보기 행 — 좁은 화면에서 코드 칸·삭제 버튼이 카드 밖으로 밀려나던 것 */
+@media (max-width:640px){.demo-opt-row .demo-opt-code{width:64px}.demo-opt-row .btn{min-width:36px;min-height:34px}}
+.demo-opts-editor>.btn{align-self:flex-start}
+
+/* 공용 테마(theme.css)의 `html body .btn` 이 색을 !important 로 덮어 삭제 버튼이 일반 버튼과 똑같아 보이던 것 —
+   위험 동작은 빨간 글자·테두리로 구분한다. */
+html body .btn.danger{color:var(--danger)!important;border-color:color-mix(in srgb,var(--danger) 45%,transparent)!important}
+html body .btn.danger:hover{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}
+
+/* 모달 속 표(응답자 관리·코드 발급) — 좁은 화면에서 한 글자씩 줄바꿈되지 않도록 가로 스크롤 */
+.modal-card .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#respondentsModal th,#respondentsModal td,#codesModal th,#codesModal td{white-space:nowrap}

@@ -27,7 +27,7 @@
   font-size:12.5px;font-weight:600;color:var(--text-strong);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ni-child-row .nicr-name:hover{text-decoration:underline}
 .ni-child-row .nicr-actions{display:flex;gap:2px;flex-shrink:0}
-.ni-child-row .nicr-actions button{width:24px;height:24px;border:none;border-radius:6px;background:transparent;
+.ni-child-row .nicr-actions button{width:28px;height:28px;border:none;border-radius:6px;background:transparent;
   color:var(--sidebar-muted);cursor:pointer;font-size:12px}
 .ni-child-row .nicr-actions button:hover:not(:disabled){background:var(--sidebar-bg);color:var(--text-strong)}
 .ni-child-row .nicr-actions button:disabled{opacity:.3;cursor:default}
@@ -64,7 +64,7 @@
 .tree-node-row:hover .tn-actions{opacity:1}
 /* 선택된 행은 버튼 상시 표시 — 호버가 없는 터치 환경 대응 */
 .tree-node-row.selected .tn-actions{opacity:1}
-.tn-actions button{width:24px;height:24px;border:none;background:transparent;
+.tn-actions button{width:26px;height:26px;border:none;background:transparent;
   color:var(--sidebar-muted);border-radius:6px;cursor:pointer;font-size:12px;
   display:flex;align-items:center;justify-content:center}
 .tn-actions button:hover{background:var(--sidebar-panel2);color:var(--text-strong)}
@@ -83,11 +83,14 @@
   .tree-root>.tree-node>.tree-children{margin-left:6px}
 
   .tree-node-row.selected{flex-wrap:wrap;padding:11px 12px}
-  .tree-node-row.selected .tn-main{flex:1 1 100%}
+  /* 토글(▾)과 이름은 한 줄에 두고 버튼만 다음 줄로 — 100%로 두면 토글·이름·버튼이 세 줄로 갈라졌다 */
+  .tree-node-row.selected .tn-main{flex:1 1 0}
   .tree-node-row.selected .tn-actions{flex-basis:100%;opacity:1;
     justify-content:flex-end;margin-top:8px;gap:6px}
   .tree-node-row.selected .tn-actions button{width:36px;height:36px;font-size:15px;
     background:var(--sidebar-panel2)}
+  .ni-child-row{padding:3px 4px 3px 10px}
+  .ni-child-row .nicr-actions button{width:36px;height:36px;font-size:14px}
 }
 .tn-actions button.danger:hover{background:var(--danger);color:#fff}
 .tree-children{margin-left:22px;border-left:1px dashed var(--sidebar-border);padding-left:4px}
@@ -109,3 +112,6 @@
 /* 계층도(SVG) 공용 스타일은 admin.css로 옮김 — design.html뿐 아니라
    survey/collect/result.html에서도 같은 다이어그램을 재사용하기 때문
    (admin.css는 base.html에서 모든 관리자 화면에 항상 로드됨). */
+
+/* 제목 옆 이름 변경 버튼 — .icon-btn 이 display:flex 라 제목 아래 줄로 떨어지던 것 */
+#renameProjectBtn{display:inline-flex;margin-left:6px;vertical-align:middle}

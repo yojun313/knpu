@@ -1,5 +1,8 @@
 .entry-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
 @media (max-width:800px){.entry-layout{grid-template-columns:1fr}}
+/* admin.css 의 .table-card+.table-card{margin-top:14px} 가 그리드 두 번째 칸을 밀어 두 카드 위쪽이 어긋나던 것 */
+.entry-layout>.table-card{min-width:0}
+.entry-layout>.table-card+.table-card{margin-top:0}
 
 .entry-resp-list{padding:8px;display:flex;flex-direction:column;gap:2px;max-height:640px;overflow-y:auto}
 .entry-resp-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer}
@@ -7,7 +10,7 @@
 .entry-resp-item.selected{background:var(--overlay-hover);outline:1.5px solid var(--accent)}
 .entry-resp-item .er-name{flex:1;font-size:12.5px;font-weight:700;color:var(--text-strong);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.entry-resp-item .er-del{width:22px;height:22px;border:none;background:transparent;border-radius:6px;
+.entry-resp-item .er-del{width:28px;height:28px;border:none;background:transparent;border-radius:6px;
   color:var(--sidebar-muted);cursor:pointer;flex-shrink:0}
 .entry-resp-item .er-del:hover{background:var(--danger);color:#fff}
 
@@ -16,7 +19,7 @@
 .entry-matrix:last-child{margin-bottom:0}
 .entry-matrix-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .entry-matrix-head h4{font-size:13px;font-weight:800;color:var(--text-strong)}
-.entry-pair-row{display:grid;grid-template-columns:1fr 160px;gap:10px;align-items:center;
+.entry-pair-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:10px;align-items:center;
   padding:8px 0;border-bottom:1px solid var(--sidebar-border)}
 .entry-pair-row:last-child{border-bottom:none}
 .entry-pair-row .ep-label{font-size:12.5px;color:var(--text-strong)}
@@ -27,3 +30,11 @@
 #demoEditForm .field{margin-bottom:12px}
 .demo-multi{display:flex;flex-wrap:wrap;gap:6px 16px}
 .demo-choice{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-strong)}
+
+@media (max-width:640px){
+  .entry-resp-item{padding:6px 6px 6px 10px}
+  .entry-resp-item .er-del{width:36px;height:36px}
+  /* 선택지 글(예: 'Test1가(이) 7배 더 중요')가 잘리지 않게 문항 아래로 내린다 */
+  .entry-pair-row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .entry-pair-row select{min-height:38px}
+}

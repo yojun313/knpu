@@ -6,7 +6,7 @@
     <title>KNPU FPEI Dashboard</title>
   <script src="/shared-ui/services.js"></script>
   <script src="/shared-ui/knpu.js"></script>
-    <link rel="stylesheet" href="/static/css/tailwind.css?v=dd83b26d">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=3a33943d">
     <script>
         // 라이트/다크를 포함한 모든 테마 상태는 다른 KNPU 사이트와 같은
         // domain=.knpu.re.kr 쿠키(ui_theme_style/ui_theme_mode)만 쓴다.
@@ -524,6 +524,24 @@
             #sidebar.admin-sidebar.open { transform: translateX(0); }
             #sidebarOverlay.open { display: block; top: 58px; }
         }
+        /* 모바일 관리자 메뉴 버튼: 헤더 배경 위에서 보이도록 흰색, 터치 영역 40px */
+        .admin-header .admin-menu-btn {
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 40px; height: 40px; border-radius: 10px; color: #fff !important;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+        }
+        .admin-header .admin-menu-btn:hover { background: rgba(255,255,255,.16); }
+        @media (min-width: 1024px) { .admin-header .admin-menu-btn { display: none; } }
+        :root[data-ui-theme-mode="dark"] .admin-content :is(input, select, textarea) { color-scheme: dark; }
+        /* 모달: 어두운 배경 위에서 반투명 패널이 회색으로 탁해지지 않도록 불투명 표면색을 쓰고,
+           상단 헤더(58px)에 가려지지 않게 헤더 아래 영역에서 가운데 정렬한다. */
+        .admin-content div.fixed.inset-0[class*="bg-black"] > div:first-child {
+            background: var(--ud-surface, var(--panel, #fff)) !important;
+            -webkit-backdrop-filter: none; backdrop-filter: none;
+        }
+        .admin-content div.fixed.inset-0[class*="bg-black"] > div:first-child:not([class*="overflow-hidden"]) { max-height: 100%; overflow-y: auto; }
+        .admin-content div.fixed.inset-0[class*="bg-black"] button[class*="bg-zinc-800"] { border: 1px solid var(--ud-line, var(--line)) !important; }
+        html:not([data-ui-nav="autohide"]) .admin-content div.fixed.inset-0[class*="bg-black"] { top: 58px; }
 
         /* 고정된 강조 배경에는 테마 본문색을 적용하지 않는다. 밝은 테마에서
            text-white를 --ink로 바꾸면 파란색/주황색 버튼이 검은 글자가 된다. */
@@ -582,7 +600,7 @@
             [class~="text-cyan-300"], [class~="text-cyan-400"]
         ) { color: #0e7490 !important; }
         :root:not([data-ui-theme-mode="dark"]) .admin-content :is(
-            [class~="text-purple-400"], [class~="text-violet-300"]
+            [class~="text-purple-300"], [class~="text-purple-400"], [class~="text-violet-300"]
         ) { color: #6d28d9 !important; }
     </style>
   <link rel="icon" type="image/x-icon" href="/shared-ui/favicon.ico">
@@ -603,7 +621,7 @@
         <button id="themeSettingsBtn" class="theme-settings-btn" type="button" title="테마 설정" aria-label="테마 설정">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3 10h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33A1.65 1.65 0 0 0 10 3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button type="button" onclick="toggleSidebar()" class="lg:hidden text-white" aria-label="관리자 메뉴 열기">☰</button>
+        <button type="button" onclick="toggleSidebar()" class="admin-menu-btn lg:hidden" aria-label="관리자 메뉴 열기" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div class="admin-shell">
         <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden"></div>
@@ -674,6 +692,7 @@
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebarOverlay');
             const open = sidebar.classList.toggle('open');
+            document.querySelector('.admin-menu-btn')?.setAttribute('aria-expanded', open ? 'true' : 'false');
             overlay.classList.toggle('open', open);
             overlay.classList.toggle('hidden', !open);
         }

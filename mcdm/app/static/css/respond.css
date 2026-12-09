@@ -345,3 +345,24 @@ button{font-family:inherit}
   border:1.5px solid var(--r-border);background:var(--r-surface);color:var(--r-ink)}
 .demo-input:focus{outline:none;border-color:var(--r-accent)}
 .demo-input::placeholder{color:var(--r-muted)}
+
+/* ── 하단 이동 버튼 — '다음'만 여백 없이 좁아 보이던 것 ── */
+.survey-nav-inner .btn-primary{min-width:88px;padding:0 20px}
+
+/* ── 좁은 휴대폰 — 92vw 폭 제한과 좌우 패딩이 겹쳐 양옆 여백이 36px씩 생기고 17칸 눈금이 좁아지던 것.
+   폭 제한은 풀고 패딩만으로 여백을 둔다. 하단 버튼 4개(이전·진행·제출·다음)는 같은 폭으로 나눈다. ── */
+@media (max-width:520px){
+  :root{--r-col:100%;--r-col-narrow:100%}
+  .survey-top{padding-left:14px;padding-right:14px}
+  .survey-body{padding:8px 14px 24px}
+  .pair-row{padding:12px 10px}
+  .survey-nav{padding-left:12px;padding-right:12px}
+  .survey-nav-inner{gap:8px}
+  .survey-nav-inner .btn-ghost,.survey-nav-inner .btn-primary{flex:1 1 0;min-width:0;padding:0 8px}
+  .survey-nav-inner .btn-ghost[hidden]{display:none}
+  .q-counter{flex:0 0 auto;font-size:12px;text-align:center}
+}
+.review-save-hint{font-size:12px;flex:0 1 auto;min-width:0}
+.cr-bar:empty{display:none}
+.consent-box p{margin:0}
+.card .intro{margin:0}

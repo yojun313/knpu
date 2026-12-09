@@ -1,8 +1,10 @@
 from system.llm_activity import tracked
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 
+import openai
 from openai import AsyncOpenAI, OpenAI
 
 from . import global_model
@@ -43,6 +45,54 @@ class _Target:
     is_fallback: bool = False
 
 
+# 설정이 잘못됐거나(모델 없음·키 오류) 연결이 안 되는 대상은 잠시 뒤로 미룬다.
+# 그러지 않으면 우선순위 1위가 고장 난 동안 모든 호출(챗봇은 한 답변에 여러 번)이
+# 매번 실패를 한 번 겪은 뒤에야 다음 순위로 넘어간다. 모두 실패하면 미룬 대상도 마지막에 시도한다.
+_COOLDOWN_S = 120
+_cooling: dict[tuple, float] = {}
+
+
+def _ckey(target: "_Target") -> tuple:
+    return (target.base_url, target.model)
+
+
+def _is_setup_error(e: Exception) -> bool:
+    if isinstance(
+        e,
+        (
+            openai.NotFoundError,
+            openai.AuthenticationError,
+            openai.PermissionDeniedError,
+            openai.APIConnectionError,
+        ),
+    ):
+        return True
+    msg = str(e).lower()
+    return isinstance(e, openai.BadRequestError) and (
+        "model_not_found" in msg
+        or "model is not available" in msg
+        or "does not exist" in msg
+    )
+
+
+def _failed(target: "_Target", e: Exception) -> None:
+    if _is_setup_error(e):
+        _cooling[_ckey(target)] = time.monotonic() + _COOLDOWN_S
+
+
+def _succeeded(target: "_Target") -> None:
+    _cooling.pop(_ckey(target), None)
+
+
+def _order(targets: list["_Target"]) -> list["_Target"]:
+    if not _cooling or len(targets) < 2:
+        return targets
+    now = time.monotonic()
+    ready = [t for t in targets if _cooling.get(_ckey(t), 0) <= now]
+    later = [t for t in targets if _cooling.get(_ckey(t), 0) > now]
+    return ready + later
+
+
 def _targets(settings: LLMSettings, model: str | None) -> list[_Target]:
     # 관리자 대시보드의 전역 AI 모델 우선순위대로 시도하고, 실패하면 다음 순위로 넘어간다.
     # (호출부가 넘긴 model 은 로컬 서버용 이름이라 로컬 LLM에만 쓴다)
@@ -53,16 +103,18 @@ def _targets(settings: LLMSettings, model: str | None) -> list[_Target]:
         ordered = []
     # 켜진 대상이 로컬 LLM 하나뿐이거나 하나도 없으면 예전처럼 .env 주 엔드포인트 + 폴백을 쓴다
     if ordered and not (len(ordered) == 1 and ordered[0]["kind"] == "local"):
-        return [
-            _Target(
-                label=c["label"],
-                base_url=c["base_url"],
-                api_key=c["api_key"],
-                model=c["model"],
-                is_fallback=i > 0,
-            )
-            for i, c in enumerate(ordered)
-        ]
+        return _order(
+            [
+                _Target(
+                    label=c["label"],
+                    base_url=c["base_url"],
+                    api_key=c["api_key"],
+                    model=c["model"],
+                    is_fallback=i > 0,
+                )
+                for i, c in enumerate(ordered)
+            ]
+        )
     targets = [
         _Target(
             label="primary",
@@ -82,7 +134,7 @@ def _targets(settings: LLMSettings, model: str | None) -> list[_Target]:
                 is_fallback=True,
             )
         )
-    return targets
+    return _order(targets)
 
 
 def _build_messages(
@@ -348,6 +400,7 @@ def chat(
                     target.base_url,
                 ),
             )
+            _succeeded(target)
             return LLMResult(
                 text=_extract_text(response),
                 model=getattr(response, "model", None) or resolved,
@@ -357,6 +410,7 @@ def chat(
                 target_label=target.label,
             )
         except Exception as e:
+            _failed(target, e)
             attempts.append((f"{target.label} {target.base_url}", e))
             logger.warning(
                 "LLM %s 호출 실패 (%s): %s", target.label, target.base_url, e
@@ -411,6 +465,7 @@ async def achat(
                     target.base_url,
                 ),
             )
+            _succeeded(target)
             return LLMResult(
                 text=_extract_text(response),
                 model=getattr(response, "model", None) or resolved,
@@ -420,6 +475,7 @@ async def achat(
                 target_label=target.label,
             )
         except Exception as e:
+            _failed(target, e)
             attempts.append((f"{target.label} {target.base_url}", e))
             logger.warning(
                 "LLM %s 호출 실패 (%s): %s", target.label, target.base_url, e
@@ -488,6 +544,7 @@ async def astream(
                         started = True
                         yield delta
                 if started:
+                    _succeeded(target)
                     return
                 bigger = (
                     _grow_tokens(payload)
@@ -508,6 +565,7 @@ async def astream(
                 raise LLMError(
                     "LLM 스트리밍이 중간에 끊겼습니다.", [(target.label, e)]
                 ) from e
+            _failed(target, e)
             attempts.append((f"{target.label} {target.base_url}", e))
             logger.warning(
                 "LLM %s 스트리밍 실패 (%s): %s", target.label, target.base_url, e

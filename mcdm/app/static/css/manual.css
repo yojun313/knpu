@@ -123,3 +123,8 @@ summary { cursor: pointer; font-weight: 700; line-height: 1.75; color: var(--tex
 .manual-footer { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--sidebar-border); }
 @media (max-width: 768px) { .note { font-size: 15.5px; } }
 @media print { .top-header, .manual-footer { display: none !important; } .container { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; } details, .note { break-inside: avoid; } }
+
+/* 목차 제목과 목록 사이 간격, 두 자리 번호(10.)가 왼쪽으로 삐져나오던 것 */
+.toc>strong{display:block;margin-bottom:10px}
+.toc ol{padding-left:32px}
+@media (max-width:480px){ h1{font-size:23px;word-break:keep-all} }

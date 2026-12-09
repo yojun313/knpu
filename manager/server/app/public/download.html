@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MANAGER">
   <meta name="application-name" content="MANAGER">
+  <script>(function(){try{var m=document.cookie.match(/(?:^|; )ui_theme_mode=([^;]*)/);if(m&&decodeURIComponent(m[1])==='dark')document.documentElement.setAttribute('data-ui-theme-mode','dark');}catch(e){}})();</script>
   <link rel="stylesheet" href="/shared-ui/webapp.css">
   <title>MANAGER Download | FPEI</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -24,7 +25,31 @@
       --card-bg: #ffffff;
       --text: #333;
       --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --muted: #666;
+      --faint: #888;
+      --line: #eee;
+      --line-soft: #f5f5f5;
+      --hero-bg: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);
+      --th-bg: #fcfcfc;
+      color-scheme: light;
     }
+
+    /* 다른 KNPU 페이지와 같은 쿠키(ui_theme_mode)로 다크 모드를 따른다 */
+    html[data-ui-theme-mode="dark"] {
+      --primary: #5aa2ff;
+      --dark: #f1f4f9;
+      --bg: #0b1020;
+      --card-bg: #141b2d;
+      --text: #d7deea;
+      --muted: #a3adbf;
+      --faint: #8a94a8;
+      --line: #263049;
+      --line-soft: #1d2539;
+      --hero-bg: linear-gradient(135deg, #141b2d 0%, #16213b 100%);
+      --th-bg: #182036;
+      color-scheme: dark;
+    }
+    html[data-ui-theme-mode="dark"] .button { background-color: #2563eb; color: #fff; }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -58,7 +83,7 @@
     .header-section h2 {
       font-size: 1.1rem;
       font-weight: 400;
-      color: #666;
+      color: var(--muted);
     }
 
     .header-section a {
@@ -69,7 +94,7 @@
 
     /* Latest Version Card (Now on Top) */
     .latest-version {
-      background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);
+      background: var(--hero-bg);
       padding: 40px;
       border-radius: 24px;
       text-align: center;
@@ -89,7 +114,7 @@
       justify-content: center;
       gap: 20px;
       margin-bottom: 25px;
-      color: #666;
+      color: var(--muted);
       font-size: 0.95rem;
     }
 
@@ -121,8 +146,14 @@
       font-size: 0.9rem;
       background-color: transparent;
       color: var(--dark);
-      border: 1.5px solid #ddd;
+      border: 1.5px solid var(--line);
       border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 38px;
+      box-sizing: border-box;
     }
 
     .btn-secondary:hover {
@@ -150,23 +181,35 @@
 
     /* Previous Versions Section */
     .toggle-button {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      padding: 8px 14px;
+      border-radius: 10px;
       width: fit-content;
       margin: 40px auto 20px;
       cursor: pointer;
-      color: #888;
+      color: var(--faint);
       font-weight: 600;
       transition: var(--transition);
     }
 
     .toggle-button:hover { color: var(--dark); }
+    .toggle-button[hidden] { display: none; }
 
     .history-container {
-      background: white;
+      background: var(--card-bg);
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid #eee;
+      border: 1px solid var(--line);
     }
+
+    .state-msg { margin: 0; color: var(--muted); }
+    .state-msg.error { color: #d9534f; }
+    .state-msg + .button { margin-top: 18px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 
     table {
       width: 100%;
@@ -174,18 +217,18 @@
     }
 
     th {
-      background-color: #fcfcfc;
+      background-color: var(--th-bg);
       padding: 18px;
       font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #999;
-      border-bottom: 1px solid #eee;
+      color: var(--faint);
+      border-bottom: 1px solid var(--line);
     }
 
     td {
       padding: 20px;
-      border-bottom: 1px solid #f5f5f5;
+      border-bottom: 1px solid var(--line-soft);
       font-size: 0.95rem;
     }
 
@@ -197,15 +240,18 @@
       .info-group { flex-direction: column; gap: 5px; }
       .latest-version { padding: 30px 20px; }
       /* 모바일에서 표가 넓을 경우 컨테이너가 아니라 표 자체만 가로 스크롤되게 함 */
-      .history-container {
-        overflow-x: auto;
-      }
-      table {
-        min-width: 480px;
-      }
-      th, td {
-        padding: 12px 10px;
-      }
+      .container { margin: 32px auto; }
+      .latest-version h3 { font-size: 1.35rem; word-break: break-all; }
+      .button { padding: 14px 26px; font-size: 1rem; }
+      /* 좁은 화면에서는 크기 열을 숨기고 파일명을 한 줄로 두어 다운로드 버튼이 화면 안에 들어오게 한다 */
+      .history-container { overflow-x: auto; }
+      th, td { padding: 12px 8px; }
+      th:nth-child(2), td:nth-child(2) { display: none; }
+      td { font-size: 0.85rem; }
+      th { font-size: 0.7rem; letter-spacing: 0; padding: 12px 6px; }
+      td { padding: 12px 6px; }
+      td:first-child { white-space: nowrap; }
+      th:last-child, td:last-child { width: 1%; padding-right: 10px; }
     }
   </style>
   <script>
@@ -224,11 +270,13 @@
     async function loadFiles() {
       try {
         const response = await fetch('/api/download/files');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         let files = await response.json();
         files = files.filter(file => !file.name.includes('_update.exe'));
 
         if (files.length === 0) {
-          document.getElementById('latestVersion').innerHTML = '<p>No files available.</p>';
+          document.getElementById('latestVersion').innerHTML = '<p class="state-msg">No files available.</p>';
+          document.getElementById('toggleButton').hidden = true;
           return;
         }
 
@@ -250,14 +298,15 @@
         // Update History Table
         const fileList = document.getElementById('fileList');
         fileList.innerHTML = '';
+        document.getElementById('toggleButton').hidden = files.length < 2;
         files.slice(1).forEach(file => {
           const row = document.createElement('tr');
           row.innerHTML = `
             <td class="center" style="font-weight:600;">${file.name}</td>
-            <td class="center" style="color:#888;">${file.size}</td>
-            <td class="center" style="color:#888;">${file.created}</td>
+            <td class="center" style="color:var(--faint);">${file.size}</td>
+            <td class="center" style="color:var(--faint);">${file.created}</td>
             <td class="center">
-              <a href="/api/download/file/${file.name}" class="btn-secondary">
+              <a href="/api/download/file/${file.name}" class="btn-secondary" aria-label="${file.name} 다운로드" title="다운로드">
                 <i class="fas fa-download"></i>
               </a>
             </td>
@@ -266,6 +315,9 @@
         });
       } catch (e) {
         console.error("Failed to load files", e);
+        document.getElementById('latestVersion').innerHTML =
+          '<p class="state-msg error">Could not load the file list. Please try again later.</p>' +
+          '<button type="button" class="button" onclick="loadFiles()"><i class="fas fa-redo"></i> Retry</button>';
       }
     }
 
@@ -281,8 +333,8 @@
     </div>
 
     <!-- 1. Latest Version Hero (Now Primary) -->
-    <div id="latestVersion" class="latest-version">
-      <!-- Dynamic Content Loaded Here -->
+    <div id="latestVersion" class="latest-version" aria-live="polite">
+      <p class="state-msg">Loading the latest version…</p>
     </div>
 
     <!-- 2. App Preview Image (Context/Verification Below) -->
@@ -291,9 +343,9 @@
     </div>
 
     <!-- 3. Toggle Archive -->
-    <div id="toggleButton" class="toggle-button" onclick="toggleTable()">
+    <button type="button" id="toggleButton" class="toggle-button" onclick="toggleTable()" aria-controls="historyContainer">
       <i class="fas fa-chevron-down"></i> View Version History
-    </div>
+    </button>
 
     <!-- 4. Archive Table -->
     <div id="historyContainer" class="history-container hidden">

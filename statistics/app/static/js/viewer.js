@@ -20,15 +20,21 @@
   // ---------------------------------------------------------------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
 
+  // 네트워크 단절 등으로 fetch 자체가 실패하면 브라우저 영문 문구(Failed to fetch) 대신 안내 문구를 쓴다.
+  var NET_ERR_MSG = '서버에 연결하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주시기 바랍니다.';
+  function netFetch(path, opts) {
+    return fetch(path, opts).catch(function () { throw new Error(NET_ERR_MSG); });
+  }
+
   function api(path) {
-    return fetch(path).then(function (res) {
+    return netFetch(path).then(function (res) {
       if (!res.ok) return res.json().then(function (b) { throw new Error(b.detail || res.statusText); });
       return res.json();
     });
   }
 
   function railApi(path, opts) {
-    return fetch(path, opts).then(function (res) {
+    return netFetch(path, opts).then(function (res) {
       if (res.status === 401) { location.href = KNPU.loginUrl(); return Promise.reject(new Error('unauthorized')); }
       return res.text().then(function (txt) {
         var b = null;
@@ -80,8 +86,15 @@
       t.style.cssText = 'position:fixed;bottom:24px;left:calc(50% - 168px);transform:translateX(-50%);background:rgba(27,38,52,.96);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none;opacity:0';
       document.body.appendChild(t);
     }
+    // 가운데 작업 영역(#main) 기준으로 가운데 정렬 — 좁은 화면에서 왼쪽으로 밀려 잘리지 않게
+    var mainEl = document.getElementById('main');
+    var mr = mainEl ? mainEl.getBoundingClientRect() : null;
+    t.style.left = (mr && mr.width > 0 ? Math.round(mr.left + mr.width / 2) : Math.round(window.innerWidth / 2)) + 'px';
+    t.style.maxWidth = 'calc(100vw - 32px)';
     t.innerText = msg; t.style.opacity = '1';
-    clearTimeout(t.__tm); t.__tm = setTimeout(function () { t.style.opacity = '0'; }, 1500);
+    // 긴 안내(오류 문구 등)는 읽을 시간을 더 준다
+    var ms = Math.min(6000, 1500 + String(msg || '').length * 45);
+    clearTimeout(t.__tm); t.__tm = setTimeout(function () { t.style.opacity = '0'; }, ms);
   }
 
   function fmtDate(iso) {
@@ -139,6 +152,15 @@
     return '';
   }
 
+  // 캔버스 글자가 주어진 폭을 넘으면 뒤를 잘라 '…' 를 붙인다(옆 칸 침범 방지).
+  function fitCanvasText(ctx, text, maxWidth) {
+    if (maxWidth <= 0) return '';
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1);
+    return t.length > 1 ? t + '…' : '';
+  }
+
   // 요일×시간대(또는 상관행렬) 히트맵을 캔버스에 직접 그린다. 온스크린 렌더와 PNG
   // 내보내기(임의 배율)에서 같은 함수를 재사용한다.
   function drawHeatmap(canvas, table, opts) {
@@ -165,7 +187,16 @@
     });
     var maxVal = maxAbs || 1;
 
-    var labelW = opts.font ? Math.min(cssWidth * .28, Math.max(70, Math.max.apply(null, rowLabels.map(function (label) { return label.length; })) * opts.font * .65 + 12)) : Math.min(70, cssWidth * 0.14);
+    var labelW;
+    if (opts.font) {
+      labelW = Math.min(cssWidth * .28, Math.max(70, Math.max.apply(null, rowLabels.map(function (label) { return label.length; })) * opts.font * .65 + 12));
+    } else {
+      // 화면 표시: 행 이름 실제 글자 폭에 맞추되 너무 넓어지지 않게(좁은 화면에서는 생략 부호로 줄인다)
+      var mctx = canvas.getContext('2d');
+      mctx.font = '10px sans-serif';
+      var widest = Math.max.apply(null, rowLabels.map(function (label) { return mctx.measureText(label).width; }).concat([0]));
+      labelW = Math.max(28, Math.min(widest + 12, cssWidth * 0.3, 140));
+    }
     var headerH = opts.font ? opts.font + 12 : 20;
     var cellW = (cssWidth - labelW) / Math.max(1, colLabels.length);
     var cellH = (cssHeight - headerH) / Math.max(1, rowLabels.length);
@@ -195,14 +226,14 @@
     var labelStep = cellW < 22 ? Math.ceil(22 / cellW) : 1;
     colLabels.forEach(function (label, ci) {
       if (ci % labelStep !== 0) return;
-      ctx.fillText(label, labelW + ci * cellW + cellW / 2, headerH / 2);
+      ctx.fillText(fitCanvasText(ctx, String(label), cellW * labelStep - 4), labelW + ci * cellW + cellW / 2, headerH / 2);
     });
 
     rowLabels.forEach(function (rowLabel, ri) {
       ctx.fillStyle = textColor;
       ctx.font = (opts.font || 10) + 'px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(rowLabel, labelW - 6, headerH + ri * cellH + cellH / 2);
+      ctx.fillText(opts.font ? rowLabel : fitCanvasText(ctx, String(rowLabel), labelW - 8), labelW - 6, headerH + ri * cellH + cellH / 2);
 
       values[ri].forEach(function (v, ci) {
         var t = maxVal > 0 ? Math.abs(v) / maxVal : 0;
@@ -377,12 +408,26 @@
 
     if (table.is_heatmap) {
       var heatmapWrap = document.createElement('div');
-      heatmapWrap.className = 'tc-chart';
+      heatmapWrap.className = 'tc-chart tc-heatmap';
       var heatmapCanvas = document.createElement('canvas');
       heatmapWrap.appendChild(heatmapCanvas);
       card.appendChild(heatmapWrap);
       heatmapTables[table.id] = table;
-      drawHeatmap(heatmapCanvas, table);
+      // 카드가 화면에 붙기 전에는 폭을 알 수 없어(예전엔 600px 고정으로 그려 모바일에서 잘렸다)
+      // 실제 칸 크기가 정해질 때마다 다시 그린다.
+      var lastHeatSize = '';
+      var redrawHeatmap = function () {
+        var cs = getComputedStyle(heatmapWrap);
+        var w = Math.floor(heatmapWrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+        var h = Math.floor(heatmapWrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+        if (w < 40 || h < 40) return;
+        var key = w + 'x' + h + (document.documentElement.getAttribute('data-ui-theme-mode') || '');
+        if (key === lastHeatSize) return;
+        lastHeatSize = key;
+        drawHeatmap(heatmapCanvas, table, { width: w, height: h });
+      };
+      if (window.ResizeObserver) new ResizeObserver(redrawHeatmap).observe(heatmapWrap);
+      else requestAnimationFrame(redrawHeatmap);
     } else {
       var plan = planChart(table);
       if (plan) {
@@ -954,6 +999,7 @@
 
       var header = document.createElement('div');
       header.className = 'user-header';
+      header.title = g.name + ' · 프로젝트 ' + g.projects.length + '개';
       header.innerHTML =
         '<span class="fh-chevron">▸</span>'
         + '<span class="uh-avatar">' + esc(railInitial(g.name)) + '</span>'

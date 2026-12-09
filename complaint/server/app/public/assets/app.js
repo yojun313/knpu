@@ -693,7 +693,7 @@
 
   function stepper(active) {
     const steps = ['사건 유형', '사건 내용', '당사자 정보', '고소장 완성'];
-    return `<div class="stepper">${steps.map((s, i) => `${i ? '<span class="bar"></span>' : ''}<span class="s ${i === active ? 'on' : i < active ? 'done' : ''}"><span class="n">${i < active ? icon('check') : i + 1}</span>${s}</span>`).join('')}</div>`;
+    return `<div class="stepper">${steps.map((s, i) => `${i ? '<span class="bar"></span>' : ''}<span class="s ${i === active ? 'on' : i < active ? 'done' : ''}"><span class="n">${i < active ? icon('check') : i + 1}</span><span class="lbl">${s}</span></span>`).join('')}</div>`;
   }
 
   function renderForm(step) {
@@ -1045,16 +1045,26 @@
           <div class="card-body" id="editActions" hidden style="border-top:1px solid var(--line)"><div class="row between wrap"><span class="muted small">고친 내용으로 Word·PDF 문서를 다시 만듭니다. AI는 다시 호출하지 않습니다.</span>
             <div class="row"><button class="btn btn-outline" id="cancelEdit">취소</button><button class="btn btn-primary" id="saveEdit">${icon('refresh')}문서 다시 만들기</button></div></div></div>
         </div>
-        <div class="row wrap" style="margin-top:16px">
+        <div class="row wrap result-links" style="margin-top:16px">
           <a class="btn btn-ghost" href="#/party">${icon('user')}당사자 정보 수정 후 다시 생성</a>
           <a class="btn btn-ghost" href="${c.mode === 'chat' ? `#/chat` : `#/form/facts`}">${icon('chat')}사건 내용 보완하기</a>
           <button class="btn btn-ghost" id="newBtn">${icon('plus')}새 고소장</button>
         </div>
       </div>
-      <div class="card preview-frame">${c.files.pdf ? `<iframe title="고소장 미리보기" id="pdfPreview"></iframe>` : `<div class="card-body muted">PDF 미리보기를 만들지 못했습니다. Word 파일을 받아 확인해 주시기 바랍니다.</div>`}</div>
+      ${c.files.pdf && isTouch
+        ? `<div class="card card-pad preview-touch"><div class="muted small">휴대 기기에서는 화면 안 미리보기가 표시되지 않을 수 있습니다. 아래 버튼을 눌러 PDF를 열어 확인해 주시기 바랍니다.</div><button class="btn btn-outline btn-block" id="openPdf">${icon('eye')}PDF 미리보기 열기</button></div>`
+        : `<div class="card preview-frame">${c.files.pdf ? `<iframe title="고소장 미리보기" id="pdfPreview"></iframe>` : `<div class="card-body muted">PDF 미리보기를 만들지 못했습니다. Word 파일을 받아 확인해 주시기 바랍니다.</div>`}</div>`}
     </div>`;
     if (errs.length) $('#docCard').scrollIntoView({ block: 'nearest' });
-    if (c.files.pdf) {
+    if (c.files.pdf && isTouch) {
+      $('#openPdf').addEventListener('click', async (e) => {
+        // 팝업 차단을 피하려고 클릭 순간에 창을 먼저 열고 주소를 나중에 넣는다
+        const btn = e.currentTarget;
+        const w = window.open('', '_blank');
+        btn.disabled = true;
+        try { const u = await fileBlobUrl('pdf'); if (w) w.location.href = u; else location.assign(u); } catch (err) { if (w) w.close(); toast(err.message, 'error'); } finally { btn.disabled = false; }
+      });
+    } else if (c.files.pdf) {
       fileBlobUrl('pdf').then((u) => { const f = $('#pdfPreview'); if (f) f.src = `${u}#view=FitH`; }).catch((err) => toast(err.message, 'error'));
     }
 

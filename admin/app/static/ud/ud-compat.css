@@ -245,3 +245,42 @@ html:not([data-ui-theme-mode="dark"]) .ud-scope :is(.win-item, .ex-row, .ex-root
 /* univDash 목록에 없던 몇 가지 (옮긴 화면에서 쓰는 색) */
 html:not([data-ui-theme-mode="dark"]) .ud-scope .text-amber-200,
 html:not([data-ui-theme-mode="dark"]) .ud-scope .text-amber-400\/80 { color: #b45309 !important; }
+
+/* Git: 저장소 목록 머리글 아이콘 버튼 · 「⋯」 드롭다운 메뉴
+   (UnivDash 에서 옮길 때 빠졌던 스타일. 없으면 메뉴가 본문 위에 맨 글자로 펼쳐진다) */
+.git-icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 8px;
+    color: rgba(255,255,255,.55); transition: background 150ms, color 150ms;
+}
+.git-icon-btn:hover { color: #fff; background: rgba(255,255,255,.08); }
+.git-icon-btn[aria-pressed="true"] { color: #22d3ee; background: rgba(34,211,238,.12); }
+.git-menu {
+    position: absolute; z-index: 60; padding: 6px; border-radius: 12px;
+    background: #18181b; border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    max-height: min(420px, calc(100dvh - 80px)); overflow-y: auto;
+}
+.git-menu.fixed { position: fixed; }
+.git-menu > button {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 8px 10px; border-radius: 8px; text-align: left;
+    font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.82); white-space: nowrap;
+}
+.git-menu > button i { width: 14px; text-align: center; font-size: 12px; color: rgba(255,255,255,.45); }
+.git-menu > button:hover, .git-menu > button:focus-visible { background: rgba(255,255,255,.08); color: #fff; outline: none; }
+.git-menu > button[data-git-more="force_push"], .git-menu > button[data-git-more="force_push"] i { color: #f87171; }
+.git-menu-label { padding: 6px 10px 4px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid rgba(255,255,255,.1); }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-icon-btn { color: #64748b; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-icon-btn:hover { color: #0f172a; background: rgba(15,23,42,.06); }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-icon-btn[aria-pressed="true"] { color: #0e7490; background: rgba(14,116,144,.1); }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu { background: #fff; border-color: rgba(15,23,42,.12); box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button { color: #1e293b; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button i { color: #64748b; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button:hover,
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button:focus-visible { background: rgba(15,23,42,.06); color: #0f172a; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button[data-git-more="force_push"],
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu > button[data-git-more="force_push"] i { color: #b91c1c; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu-label { color: #64748b; }
+html:not([data-ui-theme-mode="dark"]) .ud-scope .git-menu hr { border-top-color: rgba(15,23,42,.1); }

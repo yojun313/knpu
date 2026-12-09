@@ -101,6 +101,42 @@
             text-decoration: none;
         }
 
+        #contact .section-subheading {
+            color: rgba(255, 255, 255, 0.6) !important;
+        }
+
+        .home-contact-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 2.5rem;
+            color: rgba(255, 255, 255, 0.85);
+            text-align: left;
+        }
+
+        .home-contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            line-height: 1.6;
+        }
+
+        .home-contact-item .svg-inline--fa,
+        .home-contact-item i {
+            color: #ffc800;
+            margin-top: 0.3rem;
+            flex-shrink: 0;
+        }
+
+        .home-contact-item a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .home-contact-item a:hover {
+            color: #ffc800;
+        }
+
         .home-news-link:hover {
             color: #01417a;
             text-decoration: underline;
@@ -167,7 +203,7 @@
             <div class="row justify-content-center mb-4">
                 <div class="col-lg-8 text-center">
                     <p class="text-muted">
-                        미래치안공학연구원(FPEI)은 통계와 비정형 데이터 분석, AI 등 공학적 방법을 결합해<br>
+                        미래치안공학연구원(FPEI)은 통계와 비정형 데이터 분석, AI 등 공학적 방법을 결합해<br class="d-none d-lg-inline">
                         미래 치안 주제를 데이터로 진단하고 정책으로 설계합니다. 4개 연구실 체계로 운영됩니다.
                     </p>
                 </div>
@@ -271,8 +307,24 @@
     <section class="page-section" id="contact">
         <div class="container">
             <div class="text-center">
-                <h2 class="section-heading text-uppercase"></br>Contact Us</h2>
+                <h2 class="section-heading text-uppercase">Contact Us</h2>
                 <h3 class="section-subheading text-muted">FPEI is waiting you</h3>
+            </div>
+            <!-- 제목만 있고 내용이 비어 있던 영역 — 연락처와 오시는 길 바로가기를 둔다 -->
+            <div class="home-contact-list">
+                <div class="home-contact-item">
+                    <i class="fas fa-location-dot"></i>
+                    <span>충남 아산시 신창면 황산길 100-50, 경찰대학<br>제2연구강의동(세종대왕홀) 4층 401~404호</span>
+                </div>
+                <div class="home-contact-item">
+                    <i class="fas fa-phone"></i>
+                    <a href="tel:0419683948">041-968-3948</a>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a class="btn btn-primary btn-xl text-uppercase" href="/about#about-visit">
+                    <i class="fas fa-map-location-dot me-2"></i>오시는 길
+                </a>
             </div>
             <!-- * * * * * * * * * * * * * * *-->
             <!-- * * SB Forms Contact Form * *-->

@@ -253,7 +253,7 @@
       color: var(--adm-text);
     }
 
-    .admin-panel-head h2 i {
+    .admin-panel-head h2 i, .admin-panel-head h2 svg.svg-inline--fa {
       color: var(--adm-accent);
       font-size: 0.95rem;
     }
@@ -363,7 +363,7 @@
       border-bottom: 1px solid var(--adm-line-soft);
     }
 
-    .admin-note i {
+    .admin-note i, .admin-note svg.svg-inline--fa {
       color: var(--adm-accent);
       margin-right: 0.35rem;
     }
@@ -608,7 +608,7 @@
       font-size: 0.92rem;
     }
 
-    .admin-empty i {
+    .admin-empty i, .admin-empty svg.svg-inline--fa {
       display: block;
       font-size: 1.6rem;
       margin-bottom: 0.6rem;
@@ -767,7 +767,7 @@
       border-radius: 50%;
     }
 
-    .img-preview.has-img i {
+    .img-preview.has-img i, .img-preview.has-img svg.svg-inline--fa {
       display: none;
     }
 
@@ -878,7 +878,7 @@
       padding: 6rem 0;
     }
 
-    .admin-loading i {
+    .admin-loading i, .admin-loading svg.svg-inline--fa {
       font-size: 1.4rem;
       margin-bottom: 0.5rem;
       display: block;
@@ -922,8 +922,8 @@
       transition: opacity .3s ease, transform .3s ease;
     }
 
-    .adm-toast.ok i { color: #4ade80; }
-    .adm-toast.err i { color: #f87171; }
+    .adm-toast.ok i, .adm-toast.ok svg.svg-inline--fa { color: #4ade80; }
+    .adm-toast.err i, .adm-toast.err svg.svg-inline--fa { color: #f87171; }
     .adm-toast.out { opacity: 0; transform: translateY(6px); }
 
     @keyframes admToastIn {
@@ -989,9 +989,9 @@
 
     @media (max-width: 576px) {
       .admin-topbar {
-        /* 모바일에서는 고정 네비게이션 바(로고+MENU 버튼)가 세로로 쌓여 데스크톱보다 높아지므로
-           padding-top을 줄이지 말고 오히려 더 여유 있게 잡아야 제목이 가려지지 않는다. */
-        padding-top: 8.5rem;
+        /* 모바일 고정 네비게이션 바(로고+MENU 한 줄, 약 58px) 아래로 제목이 오도록 한다.
+           예전처럼 두 줄로 쌓이던 때의 8.5rem은 빈 공간만 크게 남겼다. */
+        padding-top: 5.25rem;
         padding-bottom: 1rem;
       }
 

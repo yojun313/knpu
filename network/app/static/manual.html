@@ -108,6 +108,10 @@ th{background:var(--sidebar-panel2);color:var(--text-strong)}
   h1{font-size:28px} h2{font-size:23px} h3{font-size:19px}
   p,ul,ol,li{font-size:15.5px}
   table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* 좁은 화면에서 첫 열(항목 이름)이 한 글자씩 줄바꿈되지 않게 */
+  th,td{word-break:keep-all;overflow-wrap:break-word}
+  th:first-child,td:first-child{min-width:6.5em}
+  th:last-child:not(:first-child),td:last-child:not(:first-child){min-width:4.5em}
 }
 
 

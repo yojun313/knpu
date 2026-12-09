@@ -100,8 +100,10 @@
           <input id="search" type="text" placeholder="단어 검색...">
         </div>
         <select id="networkSelect" class="netsel" hidden></select>
-        <div class="badge warn" id="totalBadge"><span class="pulse"></span>-</div>
-        <div class="badge" id="liveBadge"><span class="pulse"></span>표시 중 -</div>
+        <div class="top-badges">
+          <div class="badge warn" id="totalBadge"><span class="pulse"></span>-</div>
+          <div class="badge" id="liveBadge"><span class="pulse"></span>표시 중 -</div>
+        </div>
         <button id="mobileSideBtn" class="mobile-icon-btn" title="설정 · 노드 정보">⚙</button>
       </div>
     </div>
@@ -145,7 +147,7 @@
           <div id="aiCommunityRow"><label for="aiCommunity">커뮤니티</label><select id="aiCommunity"></select></div>
           <button type="button" id="aiRun" class="btn primary ai-run">AI 분석하기</button>
           <div class="ai-source-tools">
-            <div class="ai-source-heading"><b>분석 원문</b><span id="aiSourceStatus" class="hint">원문 정보 확인 중...</span></div>
+            <div class="ai-source-heading"><b>분석 원문</b><span id="aiSourceStatus" class="hint">프로젝트를 열면 원문 정보가 표시됩니다.</span></div>
             <input id="aiSourceInput" type="file" accept=".csv,text/csv" hidden>
             <button type="button" id="aiSourceUpload" class="btn btn-sm">원문 CSV 첨부</button>
             <button type="button" id="aiSourceCrawl" class="btn btn-sm">크롤링 DB 원문 선택</button>

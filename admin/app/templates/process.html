@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block head_extra %}
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css?v=69546819">
-    <link rel="stylesheet" href="/static/ud/ud-compat.css">
+    <link rel="stylesheet" href="/static/ud/ud-compat.css?v=20261209">
 {% endblock %}
 {% block scripts %}
     <script src="/static/ud/ud-compat.js"></script>
@@ -17,8 +17,8 @@
         <p class="text-zinc-400 text-sm">실시간 시스템 리소스 및 PM2 프로세스 제어</p>
     </div>
 
-    <div class="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
-        <div id="startupBadge" class="px-3 py-2 rounded-lg text-[11px] font-bold border border-zinc-800 bg-zinc-900/50 text-zinc-500 transition-all">
+    <div class="grid grid-cols-2 sm:flex sm:flex-row items-center gap-2 sm:gap-3 w-full xl:w-auto">
+        <div id="startupBadge" class="col-span-2 text-center px-3 py-2 rounded-lg text-[11px] font-bold border border-zinc-800 bg-zinc-900/50 text-zinc-500 transition-all">
             STARTUP: CHECKING...
         </div>
 
@@ -32,7 +32,7 @@
             새로고침
         </button>
 
-        <button onclick="restartAllPM2()" class="w-full sm:w-auto bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-orange-900/20">
+        <button onclick="restartAllPM2()" class="col-span-2 w-full sm:w-auto bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-orange-900/20">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
             전체 재시작
         </button>
@@ -56,7 +56,7 @@
                 <span title="Process count">PROC <span id="srvProcCount" class="text-zinc-300">-</span></span>
             </div>
         </div>
-        <div class="mt-4 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800" id="srvCpuCoresWrapper">
+        <div class="mt-4 max-h-[183px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800" id="srvCpuCoresWrapper">
             <div class="grid grid-cols-2 gap-x-4 gap-y-1.5" id="srvCpuCoresContainer"></div>
         </div>
     </div>
@@ -195,7 +195,7 @@
                         <div class="font-bold text-zinc-100 flex items-center gap-2">
                             {{ proc.name }}
                             {% if proc.name == 'dashboard' %}<span class="text-[10px] font-medium text-zinc-500">Admin Dashboard</span>{% endif %}
-                            <button onclick="toggleChart('{{ proc.name }}')" class="text-zinc-500 hover:text-zinc-300 p-0.5" title="자원 그래프 보기">
+                            <button type="button" onclick="toggleChart('{{ proc.name }}')" class="text-zinc-500 hover:text-zinc-300 p-1.5 -my-1 rounded-md hover:bg-zinc-800" title="자원 그래프 보기" aria-label="{{ proc.name }} 자원 그래프 보기">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                             </button>
                         </div>
@@ -216,7 +216,7 @@
                         <span class="uptime-cell text-zinc-500 text-xs">-</span>
                     </td>
                     <td class="p-4" data-label="Watch">
-                        <button onclick="toggleWatch('{{ proc.name }}')" class="hover:opacity-80 transition-opacity">
+                        <button type="button" onclick="toggleWatch('{{ proc.name }}')" class="hover:opacity-80 transition-opacity py-1" aria-label="{{ proc.name }} watch 전환">
                             <span class="watch-status-badge inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-800 text-zinc-600 border border-zinc-700">
                                 -
                             </span>
@@ -279,7 +279,7 @@
                 </div>
                 <h3 id="logTitle" class="font-bold text-white text-sm font-mono tracking-wider">PROCESS LOGS</h3>
             </div>
-            <button onclick="closeLogModal()" class="text-zinc-500 hover:text-white transition p-1">
+            <button type="button" onclick="closeLogModal()" class="text-zinc-500 hover:text-white transition p-2 -m-1 rounded-lg" aria-label="로그 닫기" title="닫기">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
@@ -363,10 +363,10 @@ async function checkStartupStatus() {
         const badge = document.getElementById('startupBadge');
         if (data.is_registered) {
             badge.innerText = "STARTUP: REGISTERED";
-            badge.className = "px-3 py-2 rounded-lg text-[11px] font-bold border border-green-500/20 bg-green-500/10 text-green-500 transition-all";
+            badge.className = "col-span-2 text-center px-3 py-2 rounded-lg text-[11px] font-bold border border-green-500/20 bg-green-500/10 text-green-500 transition-all";
         } else {
             badge.innerText = "STARTUP: NOT REGISTERED";
-            badge.className = "px-3 py-2 rounded-lg text-[11px] font-bold border border-orange-500/20 bg-orange-500/10 text-orange-400 transition-all";
+            badge.className = "col-span-2 text-center px-3 py-2 rounded-lg text-[11px] font-bold border border-orange-500/20 bg-orange-500/10 text-orange-400 transition-all";
         }
     } catch (err) {
         console.error("Startup check failed");

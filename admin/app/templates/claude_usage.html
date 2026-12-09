@@ -8,7 +8,7 @@
         <h2 class="text-2xl font-bold text-white tracking-tight">Claude</h2>
         <p class="text-zinc-400 text-sm">이 서버의 <code class="text-zinc-300">~/.claude/projects/</code> 세션 기록을 기반으로 집계한 토큰 사용 현황입니다.</p>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center justify-between sm:justify-end gap-3">
         <span id="lastUpdated" class="text-[11px] font-mono text-zinc-500">-</span>
         <button onclick="loadUsage(true)" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 border border-zinc-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
@@ -20,7 +20,7 @@
 <div id="accountUsageSection" class="mb-6">
     <div class="flex items-center justify-between mb-3">
         <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest">내 요금제 사용량</h3>
-        <span id="accountSubBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700"></span>
+        <span id="accountSubBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700"></span>
     </div>
     <div id="accountUsageError" class="hidden p-4 rounded-2xl border border-red-900/40 bg-red-950/20 text-sm text-red-400 mb-3"></div>
     <div id="accountUsageCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -84,7 +84,7 @@
                         <th class="p-3 font-bold uppercase tracking-wider text-[10px] text-right">Total Tokens</th>
                     </tr>
                 </thead>
-                <tbody id="modelTableBody"></tbody>
+                <tbody id="modelTableBody"><tr><td class="p-3 text-zinc-500" colspan="3">불러오는 중...</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -102,7 +102,7 @@
                         <th class="p-3 font-bold uppercase tracking-wider text-[10px] text-right">Total Tokens</th>
                     </tr>
                 </thead>
-                <tbody id="projectTableBody"></tbody>
+                <tbody id="projectTableBody"><tr><td class="p-3 text-zinc-500" colspan="3">불러오는 중...</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -126,7 +126,7 @@
                     <th class="p-3 font-bold uppercase tracking-wider text-[10px]">Preview</th>
                 </tr>
             </thead>
-            <tbody id="sessionsTableBody"></tbody>
+            <tbody id="sessionsTableBody"><tr><td class="p-3 text-zinc-500" colspan="7">불러오는 중...</td></tr></tbody>
         </table>
     </div>
 </div>
@@ -246,7 +246,7 @@
                     'y-tokens': {
                         position: 'left',
                         ticks: { color: '#71717a', font: { size: 9 }, callback: v => fmtNum(v) },
-                        grid: { color: '#27272a' }
+                        grid: { color: 'rgba(113, 113, 122, 0.18)' }
                     },
                     'y-msgs': {
                         position: 'right',
@@ -343,8 +343,8 @@
                     <div class="h-full transition-all duration-500" style="width:${pct}%; background:${sev.bar}"></div>
                 </div>
                 <div class="text-xs text-zinc-400">
-                    <span class="font-bold text-zinc-300">리셋:</span> ${fmtResetAbs(info.resets_at)}
-                    <span class="text-zinc-500">(${fmtRelative(info.resets_at)})</span>
+                    <span class="font-bold text-zinc-300">리셋:</span> ${info.resets_at ? `${fmtResetAbs(info.resets_at)}
+                    <span class="text-zinc-500">(${fmtRelative(info.resets_at)})</span>` : '<span class="text-zinc-500">아직 사용 기록이 없습니다</span>'}
                 </div>
             </div>`;
     }
@@ -359,11 +359,13 @@
             errorBox.textContent = (account && account.error) || '요금제 사용량을 불러올 수 없습니다.';
             cardsBox.innerHTML = '';
             badge.textContent = '';
+            badge.classList.add('hidden');
             return;
         }
 
         errorBox.classList.add('hidden');
         badge.textContent = account.subscription_type ? account.subscription_type.toUpperCase() + ' PLAN' : '';
+        badge.classList.toggle('hidden', !badge.textContent);
         cardsBox.innerHTML =
             accountUsageCard('세션 사용량 (5시간)', account.session) +
             accountUsageCard('주간 사용량 (7일)', account.weekly);
@@ -396,6 +398,11 @@
             document.getElementById('lastUpdated').textContent = '갱신: ' + new Date(d.generated_at).toLocaleTimeString('ko-KR');
         } catch (err) {
             console.error('사용량 로드 실패:', err);
+            if (document.getElementById('statTotalTokens').textContent === '-') {
+                const errorBox = document.getElementById('accountUsageError');
+                errorBox.textContent = '사용량 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주시기 바랍니다.';
+                errorBox.classList.remove('hidden');
+            }
         }
     }
 

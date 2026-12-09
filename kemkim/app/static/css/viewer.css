@@ -82,8 +82,8 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .folder-header:hover{background:var(--sidebar-panel2)}
 .folder-header.drag-over{background:var(--accent);color:#fff}
 .folder-header.drag-over .fh-count,.folder-header.drag-over .fh-chevron{color:#fff}
-.fh-chevron{font-size:9px;color:var(--sidebar-muted);transition:transform .15s;flex-shrink:0;width:10px;text-align:center}
-.folder-group.collapsed > .folder-header .fh-chevron{transform:rotate(-90deg)}
+.fh-chevron{font-size:9px;color:var(--sidebar-muted);transition:transform .15s;flex-shrink:0;width:10px;text-align:center;transform:rotate(90deg)}
+.folder-group.collapsed > .folder-header .fh-chevron{transform:none}
 .fh-icon{font-size:12px;flex-shrink:0}
 .fh-name{flex:1;font-size:12px;font-weight:700;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fh-count{font-size:10px;color:var(--sidebar-muted);flex-shrink:0}
@@ -97,8 +97,8 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .user-group:last-child{border-bottom:none}
 .user-header{display:flex;align-items:center;gap:7px;padding:8px;border-radius:8px;cursor:pointer;user-select:none}
 .user-header:hover{background:var(--sidebar-panel2)}
-.user-header .fh-chevron{width:10px;text-align:center;font-size:9px;color:var(--sidebar-muted);transition:transform .15s;flex-shrink:0}
-.user-group.collapsed .user-header .fh-chevron{transform:rotate(-90deg)}
+.user-header .fh-chevron{width:10px;text-align:center;font-size:9px;color:var(--sidebar-muted);transition:transform .15s;flex-shrink:0;transform:rotate(90deg)}
+.user-group.collapsed .user-header .fh-chevron{transform:none}
 .uh-avatar{width:20px;height:20px;border-radius:6px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;
   display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .uh-name{flex:1;font-size:12.5px;font-weight:800;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -140,6 +140,8 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .rail.collapsed .ri-main,.rail.collapsed .ri-actions{display:none}
 .rail.collapsed .rail-item.active::before{left:-6px}
 
+.rail-list:empty{flex:0 0 auto}
+.rail-list:empty + .rail-empty:not([hidden]){flex:1}
 .rail-empty{padding:18px 16px;font-size:11.5px;color:var(--sidebar-muted);line-height:1.7;text-align:center}
 .rail.collapsed .rail-empty{display:none}
 
@@ -201,7 +203,7 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .modal-dropzone .dz-text{font-size:13.5px;font-weight:600;color:var(--text-strong);margin-bottom:5px}
 .modal-dropzone .dz-sub{font-size:11.5px;color:var(--sidebar-muted)}
 .modal-status{padding:0 18px 18px;font-size:12.5px;color:var(--sidebar-muted);min-height:0;text-align:center}
-.modal-status.err{color:var(--danger)}
+.modal-status.err,#analyzeStatus,#crawlStatus{color:var(--danger)}
 .modal-status.ok{color:var(--success)}
 
 .modal-tabs{display:flex;gap:4px;padding:12px 18px 0;border-bottom:1px solid var(--sidebar-border)}
@@ -219,7 +221,7 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 
 .crawl-search{position:relative;margin:14px 18px 12px}
 .crawl-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none}
-.crawl-search input{width:100%;padding:9px 14px 9px 34px;border-radius:9px;border:1px solid var(--sidebar-border);
+.crawl-search input,.crawl-search input[type=text]{width:100%;font-family:inherit;padding:9px 14px 9px 34px;border-radius:9px;border:1px solid var(--sidebar-border);
   background:var(--sidebar-panel);color:var(--sidebar-text);font-size:13px;outline:none;transition:.15s}
 .crawl-search input::placeholder{color:var(--sidebar-muted)}
 .crawl-search input:focus{border-color:var(--accent)}
@@ -231,7 +233,8 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 
 .crawl-table-wrap{max-height:340px;overflow:auto;margin:0 18px 10px;border:1px solid var(--sidebar-border);border-radius:10px}
 .crawl-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 18px 14px}
-.crawl-pager .btn{padding:6px 14px;font-size:12px}
+.crawl-pager .btn{width:auto;margin:0;padding:6px 14px;font-size:12px}
+.crawl-pager-info{white-space:nowrap}
 .crawl-pager .btn:disabled{opacity:.35;cursor:not-allowed}
 .crawl-pager-info{font-size:12px;color:var(--sidebar-muted);font-weight:700}
 table.crawl-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -257,7 +260,7 @@ table.crawl-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .analyze-form{padding:4px 18px 18px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:11px;color:var(--sidebar-muted);margin-bottom:5px}
-.field select, .field input[type=number], .field input[type=text]{width:100%}
+.field select, .field input[type=number], .field input[type=text], .field input[type=date]{width:100%;min-width:0}
 .field-row{display:flex;gap:10px}
 .field-row .field{flex:1;min-width:0}
 .analyze-form .btn{margin-top:4px}
@@ -309,6 +312,8 @@ table.crawl-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .brandmark .dot3{width:9px;height:9px;border-radius:50%;background:var(--accent);flex-shrink:0;
   box-shadow:0 0 0 4px rgba(44,62,80,.16)}
 .brandmark span{font-size:13.5px;font-weight:700;color:var(--pill-text);letter-spacing:.2px}
+.brandmark{min-width:0;max-width:min(560px,100%)}
+.brandmark #projectName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brandmark:hover{border-color:var(--accent)}
 .search{position:relative}
 .search input{width:200px;padding:10px 14px 10px 36px;border-radius:11px;border:1px solid var(--pill-border);
@@ -426,8 +431,9 @@ input[type=number]{width:70px}
 
 /* stats */
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--sidebar-border);font-size:12.5px}
-.stat span:first-child{color:var(--sidebar-muted)}
-.stat span:last-child{color:var(--text-strong);font-weight:700;font-variant-numeric:tabular-nums}
+.stat{gap:14px}
+.stat span:first-child{color:var(--sidebar-muted);flex-shrink:0;white-space:nowrap}
+.stat span:last-child{color:var(--text-strong);font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:0;overflow-wrap:anywhere}
 ::selection{background:rgba(44,62,80,.25)}
 
 /* ===== 신호어 그룹(strong/weak/latent/well-known) ===== */
@@ -725,7 +731,8 @@ dialog.graph-export-dialog::backdrop,dialog.graph-save-dialog::backdrop,dialog.g
   dialog.graph-export-dialog{overflow-y:auto}
   .graph-export-layout{grid-template-columns:1fr;height:auto}
   .graph-export-controls{overflow:visible;border-right:0}
-  .graph-export-preview{min-height:420px;flex-shrink:0}
+  /* 설정을 바꾸면 결과가 바로 보이도록 좁은 화면에서는 미리보기를 위에 둔다 */
+  .graph-export-preview{min-height:380px;height:380px;flex-shrink:0;order:-1;padding:12px 14px}
   .graph-save-body{overflow:auto;flex:1}
   .graph-save-previews{grid-template-columns:1fr;flex:none}
   .graph-save-previews>section{height:340px}
@@ -740,3 +747,53 @@ dialog.graph-export-dialog::backdrop,dialog.graph-save-dialog::backdrop,dialog.g
 
 .interpretation-running{width:100%;display:flex;gap:10px;align-items:center;text-align:left;font:inherit;background:var(--sidebar-panel);color:var(--sidebar-text);border:1px solid var(--sidebar-border);border-radius:9px;cursor:pointer;margin-bottom:8px}
 .interpretation-running .rev-label{min-width:0;flex:1}.interpretation-running small{display:block;color:var(--sidebar-muted);font-size:11px;white-space:normal;line-height:1.5;margin-top:4px}.interpretation-running .sig-spin{flex:0 0 auto;width:14px;height:14px}.interpretation-running .rev-date{white-space:nowrap;color:var(--accent)}
+
+
+/* ── UI 점검 보완 ───────────────────────────────────────────────── */
+/* 크롤링 DB 표(모바일 카드형): 제목만 한 줄 전체, 나머지는 한 줄에 나란히 — 카드 높이 축소 */
+@media (max-width:640px){
+  .crawl-table tbody tr{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px}
+  .crawl-table td.ct-main{flex:1 1 100%;padding-bottom:4px}
+  .crawl-table td.ct-main:before{display:none}
+  .crawl-table td:not(.ct-main){display:flex;align-items:center;gap:5px;font-size:12px;padding:2px 6px}
+  .crawl-table td:not(.ct-main):before{display:inline;margin:0;font-size:10px}
+  .crawl-table .ct-filetype{padding:1px 8px;font-size:10.5px}
+  /* 새 프로젝트 모달 탭 3개가 가로로 넘치지 않게 고르게 나눈다 */
+  .modal-tabs{gap:0;padding:8px 10px 0}
+  .modal-tab{flex:1 1 0;margin-right:0;padding:9px 4px 10px;font-size:12px;line-height:1.3;white-space:normal;word-break:keep-all;text-align:center}
+
+  /* 상단 떠 있는 바: 1줄 [☰ 프로젝트 이름 ⚙], 2줄 [검색 · 단어 수 배지] — 예전엔 ☰ 혼자 한 줄을 차지하고
+     검색창이 110px로 눌려 그래프 윗부분을 세 줄이나 가렸다 */
+  #top{column-gap:8px;row-gap:8px}
+  #mobileRailBtn{order:0}
+  #top .brandmark{order:1;flex:1 1 calc(100% - 108px);max-width:none}
+  #mobileSideBtn{order:2}
+  #top .search{order:3;flex:1 1 140px;min-width:0}
+  #top .search input,#top .search input:focus{width:100%}
+  #top .badge{order:4;min-width:0}
+}
+/* 좁은 화면에서 서랍처럼 덮는 사이드바·오른쪽 패널: 테마 표면색이 반투명이라 아래 그래프 글자가 비쳐 보였다 */
+@media (max-width:1100px){
+  /* 반투명 배경색 아래에 불투명한 한 겹을 더 깐다(배경 이미지 층은 색 위에 그려지므로 반투명 색을 덮는다) */
+  /* (공용 theme.css 가 html body #side 에 background 단축 속성을 !important 로 주므로 더 구체적인 선택자로 덧씌운다) */
+  html body #app > .rail,html body #app > #side{background-image:linear-gradient(#fff,#fff)!important}
+  html[data-ui-theme-mode="dark"] body #app > .rail,html[data-ui-theme-mode="dark"] body #app > #side{background-image:linear-gradient(#1a1d24,#1a1d24)!important}
+  /* 공용 챗봇 동그라미 버튼(오른쪽 아래 고정)이 확대/축소 버튼을 덮지 않게 위로 올린다 */
+  body:has(.kcb-fab) #zoombox{bottom:88px}
+}
+/* 프로젝트를 고르기 전에는 그래프 조작 도구·오른쪽 패널 기능이 동작하지 않으므로 숨기고 안내만 보인다 */
+.side-noproject{display:none;margin:18px 20px;padding:16px;border:1px dashed var(--sidebar-border);border-radius:12px;
+  font-size:12.5px;line-height:1.65;color:var(--sidebar-muted);text-align:center}
+#app:has(#emptyProject:not([hidden])) .side-noproject{display:block}
+#app:has(#emptyProject:not([hidden])) #side > details,
+#app:has(#emptyProject:not([hidden])) .plot-bottom-controls,
+#app:has(#emptyProject:not([hidden])) #zoombox,
+#app:has(#emptyProject:not([hidden])) #wordBadge,
+#app:has(#emptyProject:not([hidden])) #top .search{display:none!important}
+/* 터치 화면: 작은 버튼 터치 영역 확보 */
+@media (pointer:coarse){
+  #plotTabs button{min-height:36px}
+}
+
+.sig-word-status{padding:0;margin-top:2px;text-align:left}
+.sig-word-status:empty{display:none}

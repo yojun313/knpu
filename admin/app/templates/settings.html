@@ -175,6 +175,25 @@
     }
     .nav-row .arrow-btns button:disabled { opacity: 0.25; }
     .nav-row .arrow-btns button:not(:disabled):hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* 머리글: 상태 표시가 길면 설명 아래로 내려가고, 카드 밖으로 넘치지 않게 말줄임 */
+    .set-head { flex-wrap: wrap; }
+    .set-head > div { flex: 1 1 280px; min-width: 0; }
+    .set-pill { max-width: 100%; min-width: 0; }
+    .set-pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 좁은 화면: 이름·주소가 한두 글자 폭으로 눌리지 않도록 동작 버튼을 다음 줄로 내린다 */
+    @media (max-width: 640px) {
+        .llm-row { flex-wrap: wrap; row-gap: 8px; }
+        .llm-main { flex-basis: calc(100% - 70px); }
+        .llm-meta { white-space: nowrap; word-break: normal; }
+        .llm-acts { width: 100%; justify-content: flex-end; gap: 6px; }
+        .llm-icon { width: 36px; height: 36px; }
+        .llm-row-out { padding-left: 12px; }
+        .nav-row .arrow-btns button { width: 36px; height: 36px; }
+        .set-foot > .flex { width: 100%; }
+        .set-foot > .flex .set-btn { flex: 1; }
+    }
 </style>
 
 <script>

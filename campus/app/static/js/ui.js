@@ -15,6 +15,7 @@ export class UI {
     $('me-name').textContent = cfg.name || '';
     // 휴대전화에서는 채팅을 접어 두고 시작한다(조이스틱 자리를 비운다)
     if (matchMedia('(pointer: coarse)').matches) $('chat').classList.add('folded');
+    this.syncChatToggle();
   }
 
   on(name, fn) { this.handlers[name] = fn; }
@@ -69,16 +70,17 @@ export class UI {
   bindMapSize() {
     const box = $('mapbox'), cv = $('minimap'), grip = $('map-grip'), DEF = matchMedia('(pointer: coarse)').matches ? 116 : 150;
     const set = (px, save = true) => {
-      const size = Math.round(Math.min(Math.min(innerWidth, innerHeight) - 90, Math.max(90, px)));
+      const size = Math.round(Math.min(Math.min(innerWidth, innerHeight) - 110, innerWidth - 210, Math.max(90, px)));
       box.style.width = box.style.height = `${size}px`;
       cv.width = cv.height = Math.round(size * Math.min(devicePixelRatio || 1, 2));
       this.mapSize = size;
       document.documentElement.style.setProperty('--map', `${size}px`);
-      if (save) { try { localStorage.setItem('campus_map_size', String(size)); } catch (e) { /* 무시 */ } }
+      if (save) { this.mapWant = size; try { localStorage.setItem('campus_map_size', String(size)); } catch (e) { /* 무시 */ } }
     };
     let saved = NaN;
     try { saved = parseFloat(localStorage.getItem('campus_map_size')); } catch (e) { /* 무시 */ }
-    set(isFinite(saved) ? saved : DEF, false);
+    this.mapWant = isFinite(saved) ? saved : DEF;
+    set(this.mapWant, false);
     let drag = null;
     grip.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, size: this.mapSize }; });
     grip.addEventListener('pointermove', (e) => { if (drag) set(drag.size + Math.max(drag.x - e.clientX, e.clientY - drag.y)); });
@@ -87,7 +89,8 @@ export class UI {
     grip.addEventListener('click', (e) => e.stopPropagation());
     cv.addEventListener('wheel', (e) => { e.preventDefault(); set(this.mapSize * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
     cv.addEventListener('click', () => this.open('map'));
-    addEventListener('resize', () => set(this.mapSize, false));
+    // 화면 크기가 바뀌면(휴대전화 회전 등) 줄어들었던 지도를 원하던 크기로 다시 맞춘다
+    addEventListener('resize', () => set(this.mapWant, false));
   }
 
   open(name) { this.closeAll(); const p = $(`panel-${name}`); if (p) { p.classList.add('open'); if (name === 'map') this.drawBigMap(); } }
@@ -107,9 +110,10 @@ export class UI {
     input.addEventListener('keydown', (e) => { if (e.key === 'Escape') input.blur(); e.stopPropagation(); });
     input.addEventListener('focus', () => { $('chat').classList.add('active'); this.unread = 0; this.badge(); });
     input.addEventListener('blur', () => $('chat').classList.remove('active'));
-    $('chat-toggle').addEventListener('click', () => { $('chat').classList.toggle('folded'); this.unread = 0; this.badge(); });
+    $('chat-toggle').addEventListener('click', () => { $('chat').classList.toggle('folded'); this.syncChatToggle(); this.unread = 0; this.badge(); });
   }
-  focusChat() { $('chat').classList.remove('folded'); $('chat-input').focus(); }
+  syncChatToggle() { $('chat-toggle').setAttribute('aria-expanded', String(!$('chat').classList.contains('folded'))); }
+  focusChat() { $('chat').classList.remove('folded'); this.syncChatToggle(); $('chat-input').focus(); }
   badge() { const b = $('chat-badge'); b.textContent = this.unread > 9 ? '9+' : this.unread; b.hidden = !this.unread; }
   line(html, cls) {
     const log = $('chat-log'), el = document.createElement('div');
@@ -231,19 +235,21 @@ export class UI {
     if (cv.width !== m.canvas.width) { cv.width = m.canvas.width; cv.height = m.canvas.height; }
     const g = cv.getContext('2d'), s = m.s, P = (x, z) => [(x + m.hx) * s, (z + m.hz) * s];
     g.drawImage(m.canvas, 0, 0);
-    g.font = '600 15px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif'; g.textAlign = 'center';
+    // 화면에 줄여 보이는 비율만큼 글자를 키워 이름표가 너무 작아지지 않게 한다
+    const f = Math.min(1.6, Math.max(1, (cv.width / (cv.clientWidth || cv.width)) * 0.75));
+    g.font = `600 ${Math.round(15 * f)}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; g.textAlign = 'center';
     for (const p of m.places) {
-      const [px, pz] = P(p.x, p.z), w = g.measureText(p.name).width + 12;
-      g.fillStyle = 'rgba(11,18,38,0.78)'; g.beginPath(); g.roundRect(px - w / 2, pz - 26, w, 20, 6); g.fill();
-      g.fillStyle = '#fff'; g.fillText(p.name, px, pz - 11);
+      const [px, pz] = P(p.x, p.z), w = g.measureText(p.name).width + 12 * f;
+      g.fillStyle = 'rgba(11,18,38,0.78)'; g.beginPath(); g.roundRect(px - w / 2, pz - 26 * f, w, 20 * f, 6 * f); g.fill();
+      g.fillStyle = '#fff'; g.fillText(p.name, px, pz - 11 * f);
     }
     for (const o of this.last.others) {
       const [ox, oz] = P(o[0], o[1]);
-      g.beginPath(); g.arc(ox, oz, 6, 0, Math.PI * 2); g.fillStyle = o[2]; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
-      g.fillStyle = '#0b1226'; g.fillText(o[3], ox, oz + 22);
+      g.beginPath(); g.arc(ox, oz, 6 * f, 0, Math.PI * 2); g.fillStyle = o[2]; g.fill(); g.lineWidth = 2 * f; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#0b1226'; g.fillText(o[3], ox, oz + 22 * f);
     }
     const [x, z] = P(this.last.x, this.last.z);
-    g.save(); g.translate(x, z); g.rotate(Math.PI - this.last.heading);
+    g.save(); g.translate(x, z); g.scale(f, f); g.rotate(Math.PI - this.last.heading);
     g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath();
     g.fillStyle = '#3b6fd4'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); g.restore();
   }

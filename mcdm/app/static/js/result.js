@@ -98,7 +98,7 @@
         : '극단값 없음';
       return '<div class="consensus-item"><div class="ci-head"><span>' + ahpEsc(matrixParentName(mid)) + '</span>' +
         '<span class="ci-w">Kendall W ' + c.kendalls_w.toFixed(2) + '</span></div>' +
-        '<div class="ci-outliers">' + ahpEsc(outlierText) + '</div></div>';
+        '<div class="ci-outliers' + (outliers.length ? '' : ' none') + '">' + ahpEsc(outlierText) + '</div></div>';
     }).join('');
   }
 
@@ -114,7 +114,7 @@
       const thr = g.threshold;
       const cls = thr == null ? '' : (g.value > thr ? 'cr-bad' : 'cr-ok');
       return '<div class="gcr-row"><span class="gcr-name">' + ahpEsc(matrixParentName(mid)) + '</span>' +
-        '<span class="gcr-val ' + cls + '">' + label + ' ' + g.value.toFixed(3) +
+        '<span class="gcr-val ' + cls + '">' + label + ' ' + (Math.abs(g.value) < 0.0005 ? 0 : g.value).toFixed(3) +
         (thr != null ? ' <span class="muted">/ ' + thr.toFixed(2) + '</span>' : '') + '</span></div>';
     }).join('');
   }
@@ -157,7 +157,7 @@
           const lbl = kinds[gid] === 'bwm' ? 'CR<sup>I</sup>' : 'CR';
           const cls = v > thr ? 'cr-bad' : 'cr-ok';
           return '<div class="gcr-row"><span class="gcr-name">' + ahpEsc(matrixParentName(gid)) + '</span>' +
-            '<span class="gcr-val ' + cls + '">' + lbl + ' ' + v.toFixed(3) + '</span></div>';
+            '<span class="gcr-val ' + cls + '">' + lbl + ' ' + (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3) + '</span></div>';
         }).join('') + '</div></div>';
     }
     box.innerHTML = h;
@@ -197,7 +197,7 @@
         return '<tr><td>' + ahpEsc(r.rid.slice(0, 8)) + '</td><td>' + ahpEsc(r.parent) + '</td>' +
           '<td>' + (r.isBwm ? 'BWM' : 'AHP') + '</td>' +
           '<td class="' + cls + '">' + (r.cr === null ? '미완료'
-            : r.cr.toFixed(3) + ' <span class="muted">/ ' + r.thr.toFixed(2) + '</span>') + '</td>' +
+            : (Math.abs(r.cr) < 0.0005 ? 0 : r.cr).toFixed(3) + ' <span class="muted">/ ' + r.thr.toFixed(2) + '</span>') + '</td>' +
           '<td>' + orCell + '</td></tr>';
       }).join('') + '</tbody>';
   }

@@ -229,6 +229,8 @@ html[data-ui-theme-mode="dark"] .kj-btn.kj-danger { color: #fca5a5; }
   font: 700 10.5px/1.2 var(--ud-font, system-ui, sans-serif); letter-spacing: .04em;
 }
 .kj-rail-all:hover { background: var(--ud-hover, rgba(15, 23, 42, .06)); }
+/* 손가락으로 누르기 쉬운 크기(보이는 글자 크기는 그대로) */
+@media (pointer: coarse) { .kj-rail-all { padding: 7px 10px; margin: -5px -6px -5px 0; } }
 .kj-rail-list { display: flex; flex-direction: column; gap: 3px; }
 .kj-rail-empty { padding: 6px 4px 2px; font-size: 11.5px; color: var(--sidebar-muted, #667085); line-height: 1.45; }
 

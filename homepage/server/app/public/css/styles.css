@@ -11718,3 +11718,51 @@ html, body {
   max-width: 100%;
 }
 
+
+/* ── 상단 네비게이션 보정 ────────────────────────────────────────────────
+   1) 모바일·태블릿(<992px): 로고와 MENU 버튼이 두 줄로 쌓여 헤더가 128px까지
+      커지면서 각 페이지 첫 제목(eyebrow 등)을 가렸다. 로고를 줄여 한 줄에 둔다.
+   2) 데스크톱 최상단(투명 헤더): 밝은 배경 사진(PUBLICATIONS·PEOPLE) 위에서
+      흰 메뉴 글자가 거의 보이지 않아, 위쪽에만 옅은 어두운 그라데이션을 깐다. */
+@media (max-width: 991.98px) {
+  #mainNav {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+  #mainNav .navbar-brand {
+    margin-right: 0.5rem;
+    min-width: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  #mainNav .navbar-brand img {
+    height: auto;
+    width: min(220px, calc(100vw - 150px));
+  }
+  #mainNav .navbar-toggler {
+    padding: 0.55rem 0.75rem;
+    flex-shrink: 0;
+  }
+  #mainNav .navbar-nav .nav-item .nav-link {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+}
+@media (min-width: 992px) {
+  #mainNav:not(.navbar-shrink) {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0) 100%);
+  }
+}
+
+/* 연구 실적 페이지 머리 사진이 밝아 흰 제목이 묻히던 문제 — 사진 위에 어두운 막을 깐다 */
+header.masthead_paper {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.35)), url("../assets/imgs/backgrounds/publications.jpg");
+}
+
+/* 검색 범위 선택 + 검색어 입력 묶음(논문·뉴스·갤러리 공통):
+   선택 상자가 절반을 차지해 검색어 안내 문구가 잘리던 문제와 높이 불일치를 정리 */
+.filter-scope-select {
+  flex: 0 0 auto;
+  width: auto !important;
+  max-width: 8.5rem;
+}

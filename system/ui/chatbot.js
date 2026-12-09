@@ -30,7 +30,7 @@
   };
   var SUGGEST = {
     public: ['연구원은 어떤 연구를 합니까?', '대학원 입학 지원 자격과 일정을 안내해 주시기 바랍니다.', '최근 발표한 논문을 안내해 주시기 바랍니다.', '연구실에서 운영하는 시스템에는 무엇이 있습니까?'],
-    member: ['KEMKIM 약한 신호 AI 해석 기능의 사용 방법은 무엇입니까?', '크롤러에서 새 수집 작업을 추가하는 방법', '통계 분석 AI 리포트의 작성 근거는 무엇입니까?', '새 서비스를 PM2에 등록하는 절차는 무엇입니까?'],
+    member: ['뉴스 댓글로 여론 반응을 분석하려면 어떤 순서로 진행합니까?', '크롤러에서 새 수집 작업을 추가하는 방법을 알려 주시기 바랍니다.', 'KEMKIM 결과의 약한 신호는 어떻게 해석합니까?', '제 분석 작업은 지금 어떤 상태입니까?'],
   };
 
   var state = {
@@ -88,33 +88,60 @@
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
+  // 목록은 들여쓰기로 중첩을 따르고, 빈 줄을 사이에 둔 번호 단계도 한 목록으로 이어 번호가 1로 돌아가지 않게 한다.
   function md(text) {
-    var lines = esc(text).split('\n'), html = '', list = null, para = [], code = null;
+    var lines = esc(text).split('\n'), html = '', para = [], code = null, quote = [];
+    var stack = []; // 열린 목록: {type:'ul'|'ol', indent}
+    var gap = false; // 목록 안에서 빈 줄을 만났는지(다음 줄을 보고 목록을 닫을지 정한다)
     function fp() { if (para.length) { html += '<p>' + inline(para.join('<br>')) + '</p>'; para = []; } }
-    function fl() { if (list) { html += '</' + list + '>'; list = null; } }
+    function fq() { if (quote.length) { html += '<blockquote>' + inline(quote.join('<br>')) + '</blockquote>'; quote = []; } }
+    function closeTo(n) { while (stack.length > n) { html += '</li></' + stack.pop().type + '>'; } }
+    function indentOf(l) { var m = l.match(/^[ \t]*/)[0]; return m.replace(/\t/g, '    ').length; }
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i], m;
       if (/^\s*```/.test(line)) {
-        if (code === null) { fp(); fl(); code = []; } else { html += '<pre><code>' + code.join('\n') + '</code></pre>'; code = null; }
+        if (code === null) { fp(); fq(); if (!stack.length || indentOf(line) === 0) closeTo(0); code = []; }
+        else { html += '<pre><code>' + code.join('\n') + '</code></pre>'; code = null; }
         continue;
       }
       if (code !== null) { code.push(line); continue; }
+      if (!line.trim()) { fp(); fq(); if (stack.length) gap = true; continue; }
       if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
-        fp(); fl();
+        fp(); fq(); if (indentOf(line) === 0) closeTo(0); gap = false;
         var cells = function (l) { return l.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return inline(c.trim()); }); };
-        html += '<table><thead><tr>' + cells(line).map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
+        html += '<div class="kcb-table"><table><thead><tr>' + cells(line).map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
         i += 2;
         while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += '<tr>' + cells(lines[i]).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; i++; }
-        i--; html += '</tbody></table>'; continue;
+        i--; html += '</tbody></table></div>'; continue;
       }
-      if ((m = line.match(/^\s*#{1,4}\s+(.*)$/))) { fp(); fl(); html += '<h4>' + inline(m[1]) + '</h4>'; continue; }
-      if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { fp(); if (list !== 'ul') { fl(); html += '<ul>'; list = 'ul'; } html += '<li>' + inline(m[1]) + '</li>'; continue; }
-      if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { fp(); if (list !== 'ol') { fl(); html += '<ol>'; list = 'ol'; } html += '<li>' + inline(m[1]) + '</li>'; continue; }
-      if (!line.trim() || /^\s*(---|\*\*\*)\s*$/.test(line)) { fp(); fl(); continue; }
-      fl(); para.push(line);
+      if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) { fp(); fq(); closeTo(0); gap = false; html += '<h4>' + inline(m[1].replace(/\s*#+\s*$/, '')) + '</h4>'; continue; }
+      if (/^\s*(---+|\*\*\*+|___+)\s*$/.test(line)) { fp(); fq(); closeTo(0); gap = false; html += '<hr>'; continue; }
+      if ((m = line.match(/^\s*&gt;\s?(.*)$/))) { fp(); closeTo(0); gap = false; quote.push(m[1]); continue; }
+      fq();
+      var ind = indentOf(line), item = null;
+      if ((m = line.match(/^\s*[-*•+]\s+(.*)$/))) item = { type: 'ul', body: m[1] };
+      else if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) item = { type: 'ol', body: m[2], n: +m[1] };
+      if (item) {
+        fp(); gap = false;
+        while (stack.length && stack[stack.length - 1].indent > ind) { html += '</li></' + stack.pop().type + '>'; }
+        var top = stack[stack.length - 1];
+        if (top && top.indent === ind && top.type !== item.type) { html += '</li></' + stack.pop().type + '>'; top = stack[stack.length - 1]; }
+        if (!top || ind > top.indent) {
+          stack.push({ type: item.type, indent: ind });
+          html += '<' + item.type + (item.type === 'ol' && item.n > 1 ? ' start="' + item.n + '"' : '') + '><li>';
+        } else {
+          html += '</li><li>';
+        }
+        html += inline(item.body);
+        continue;
+      }
+      // 목록 항목 아래 들여 쓴 설명 줄은 그 항목에 붙인다
+      if (stack.length && (ind > 0 || !gap)) { html += '<br>' + inline(line.trim()); gap = false; continue; }
+      closeTo(0); gap = false;
+      para.push(line);
     }
     if (code !== null) html += '<pre><code>' + code.join('\n') + '</code></pre>';
-    fp(); fl();
+    fp(); fq(); closeTo(0);
     return html;
   }
 
@@ -486,6 +513,44 @@
     if (!visible && state.open) setOpen(false);
   });
 
+  // ── 다른 창(모달·서랍)이 열려 있으면 떠 있는 버튼을 숨긴다 ─────────────────────
+  // 서비스마다 모달 구현이 달라, 화면 대부분을 덮는 고정 위치 층(z-index 100 이상)이 맨 위에 있는지로 판단한다.
+  function overlayOpen() {
+    var W = innerWidth, H = innerHeight;
+    var pts = [[W / 2, H / 2], [W * 0.15, H * 0.5], [W * 0.85, H * 0.3]];
+    for (var i = 0; i < pts.length; i++) {
+      var e = document.elementFromPoint(pts[i][0], pts[i][1]);
+      for (; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+        if (root.contains(e)) break;
+        var cs = getComputedStyle(e);
+        if (cs.position !== 'fixed') continue;
+        var r = e.getBoundingClientRect();
+        if (r.width >= W * 0.6 && r.height >= H * 0.6 && (parseInt(cs.zIndex, 10) || 0) >= 100) return true;
+      }
+    }
+    return !!document.querySelector('dialog[open]');
+  }
+  function watchScroll() {
+    if (FULL || !matchMedia('(pointer: coarse)').matches) return;
+    var timer = null;
+    // 본문 스크롤(창 · 내부 스크롤 영역 모두). 패널 안 스크롤은 무시한다
+    document.addEventListener('scroll', function (e) {
+      var t = e.target === document ? document.scrollingElement : e.target;
+      if (!t || root.contains(t) || state.open) return;
+      root.classList.add('kcb-tucked');
+      clearTimeout(timer);
+      timer = setTimeout(function () { root.classList.remove('kcb-tucked'); }, 1400);
+    }, { capture: true, passive: true });
+  }
+  function watchOverlays() {
+    if (FULL) return;
+    setInterval(function () {
+      if (document.hidden || root.hidden) return;
+      var cover = !state.open && overlayOpen();
+      if (cover !== root.classList.contains('kcb-covered')) root.classList.toggle('kcb-covered', cover);
+    }, 400);
+  }
+
   // ── 시작 ─────────────────────────────────────────────────────────────────
   var side = null;
   function boot() {
@@ -499,6 +564,8 @@
     }
     document.body.appendChild(root);
     applySize(readSize());
+    watchOverlays();
+    watchScroll();
     fab.addEventListener('click', function () { setOpen(!state.open); });
     root.querySelector('[data-close]').addEventListener('click', function () { setOpen(false); });
     root.querySelector('[data-new]').addEventListener('click', function () { if (!isBusy() || loggedIn()) newConversation(); });

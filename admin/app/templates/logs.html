@@ -5,7 +5,7 @@
     <h2 class="text-2xl font-bold text-white">User Logs</h2>
     <p class="text-zinc-400 text-sm">
         {% if selected_user %}선택한 사용자의 전체 기간 활동 로그입니다 (총 {{ total }}건).
-        {% else %}오늘의 최근 활동입니다. 오른쪽에서 사용자를 선택하면 전체 기간 로그를 볼 수 있습니다.{% endif %}
+        {% else %}오늘의 최근 활동입니다. 사용자 목록에서 이름을 선택하면 전체 기간 로그를 볼 수 있습니다.{% endif %}
     </p>
 </div>
 
@@ -29,7 +29,7 @@
                 </div>
             </div>
             <div class="flex gap-2 w-full sm:w-auto">
-                <button type="submit" class="flex-1 sm:flex-none bg-zinc-100 hover:bg-white text-black px-6 py-2 rounded-lg text-sm font-bold transition shadow-lg shadow-white/5">Filter</button>
+                <button type="submit" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-bold transition">Filter</button>
                 <a href="/logs" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold text-zinc-500 hover:text-white hover:bg-zinc-800 transition flex items-center justify-center">Reset</a>
             </div>
         </form>
@@ -71,7 +71,7 @@
                             </div>
                         </div>
 
-                        <button onclick="copyLog('{{ log.message | replace("'", "\\'") }}', this)"
+                        <button type="button" aria-label="로그 복사" onclick="copyLog('{{ log.message | replace("'", "\\'") }}', this)"
                                 class="md:opacity-0 group-hover:opacity-100 absolute top-4 right-4 p-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-zinc-500 hover:text-white transition-all shadow-xl"
                                 title="로그 복사">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
@@ -104,7 +104,7 @@
     <div class="w-full lg:w-64 flex-shrink-0 order-1 lg:order-2">
         <div class="card rounded-xl border border-zinc-800 overflow-hidden">
             <div class="px-4 py-3 border-b border-zinc-800 text-xs font-bold text-zinc-500 uppercase tracking-wide">사용자별 로그</div>
-            <div class="max-h-[70vh] overflow-y-auto">
+            <div class="max-h-60 lg:max-h-[70vh] overflow-y-auto">
                 {% for u in user_tabs %}
                 <a href="/logs?selected_user={{ u.uid }}"
                    class="list-item flex items-center justify-between px-4 py-2.5 text-sm transition {% if selected_user == u.uid %}bg-blue-600/20 text-white{% else %}text-zinc-300 hover:bg-zinc-800/60{% endif %}">

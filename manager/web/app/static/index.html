@@ -4,25 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <title>MANAGER</title>
+  <script>(function(){try{var m=document.cookie.match(/(?:^|; )ui_theme_mode=([^;]*)/);if(m&&decodeURIComponent(m[1])==='dark')document.documentElement.setAttribute('data-ui-theme-mode','dark');}catch(e){}})();</script>
   <style>
-    html, body {
-      height: 100%;
-      margin: 0;
+    :root {
+      --bg: #f4f6f8; --card: #fff; --text: #333; --muted: #6b7280; --line: #e5e7eb;
+      --theme: #2C3E50; --track: #e0e0e0; --item: #fafafa;
+      --status-bg: #fff3cd; --status-fg: #7a5b00; --done-bg: #d4edda; --done-fg: #155724;
+      --error-bg: #fde2e1; --error-fg: #9b1c1c; --link: #1f5fbf;
+      color-scheme: light;
     }
+    html[data-ui-theme-mode="dark"] {
+      --bg: #0b1020; --card: #141b2d; --text: #e5e9f0; --muted: #9aa3b5; --line: #263049;
+      --theme: #4b6a8a; --track: #263049; --item: #1a2236;
+      --status-bg: #3a3216; --status-fg: #f6d77a; --done-bg: #173626; --done-fg: #8ee0ab;
+      --error-bg: #3d1a1d; --error-fg: #ffaaa5; --link: #8ab4f8;
+      color-scheme: dark;
+    }
+    html, body { height: 100%; margin: 0; }
     body {
       font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: #f4f6f8;
-      color: #333;
-      margin: 0;
-      padding: 0;
+      background: var(--bg);
+      color: var(--text);
     }
     #container {
       max-width: 600px;
       margin: 2em auto;
-      background: #fff;
+      background: var(--card);
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 4em);
+      height: calc(100dvh - 4em);
     }
     header {
       background: #2C3E50;        /* 테마 색상 */
@@ -33,78 +47,95 @@
     header h1 {
       margin: 0;
       font-size: 1.4em;
+      overflow-wrap: anywhere;
+    }
+    #progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 1em;
+      border-bottom: 1px solid var(--line);
     }
     #progress-bar {
-      width: 100%;
+      flex: 1;
       height: 6px;
-      background: #e0e0e0;
+      border-radius: 3px;
+      background: var(--track);
+      overflow: hidden;
     }
     #progress-bar .fill {
       height: 100%;
       width: 0%;
-      background: #2C3E50;        /* 테마 색상 */
+      background: var(--theme);
       transition: width 0.3s ease;
+    }
+    #pct {
+      min-width: 3.2em;
+      text-align: right;
+      font-size: 0.85em;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
     }
     #messages {
       list-style: none;
       padding: 1em;
       margin: 0;
+      flex: 1;
+      overflow-y: auto;
     }
     #messages li {
       margin-bottom: 0.75em;
       padding: 0.75em 1em;
       border-radius: 4px;
-      background: #fafafa;
+      background: var(--item);
       position: relative;
       animation: fadeIn 0.5s ease;
+      overflow-wrap: anywhere;
     }
     #messages li::before {
       content: '';
       width: 4px;
       height: 100%;
-      background: #2C3E50;        /* 테마 색상 */
+      background: var(--theme);
       position: absolute;
       left: 0;
       top: 0;
       border-radius: 4px 0 0 4px;
     }
-    #messages li.status {
-      background: #fff3cd;
+    #messages li.status { background: var(--status-bg); color: var(--status-fg); }
+    #messages li.complete { background: var(--done-bg); color: var(--done-fg); }
+    #messages li.error { background: var(--error-bg); color: var(--error-fg); }
+    #messages li a { color: var(--link); font-weight: 600; }
+    #messages li.empty {
+      background: transparent;
+      color: var(--muted);
+      text-align: center;
+      padding: 3em 1em;
+      animation: none;
+      line-height: 1.6;
     }
-    #messages li.complete {
-      background: #d4edda;
-    }
-    #container {
-      max-width: 600px;
-      margin: 2em auto;
-      background: #fff;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 4em); /* 중요 */
-    }    
-    #messages {
-      list-style: none;
-      padding: 1em;
-      margin: 0;
-    
-      flex: 1;
-      overflow-y: auto;
-    }
-    
+    #messages li.empty::before { display: none; }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* 모바일: 다운로드 URL 등 공백 없는 긴 텍스트가 카드 밖으로 가로 넘치지 않도록 줄바꿈 허용 */
-    @media (max-width: 480px) {
-      #messages li {
-        overflow-wrap: break-word;
-        word-break: break-word;
+    /* 모바일: 화면 가장자리까지 카드를 넓히고 위아래 여백을 줄인다 */
+    @media (max-width: 640px) {
+      #container {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        height: 100vh;
+        height: 100dvh;
       }
+      header { padding: calc(0.9em + env(safe-area-inset-top)) 1em 0.9em; }
+      header h1 { font-size: 1.2em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #messages li { animation: none; }
+      #progress-bar .fill { transition: none; }
     }
   </style>
   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
@@ -123,8 +154,11 @@
     <header>
       <h1 id="title">MANAGER</h1>
     </header>
-    <div id="progress-bar"><div class="fill" id="fill"></div></div>
-    <ul id="messages"></ul>
+    <div id="progress-row">
+      <div id="progress-bar" role="progressbar" aria-label="진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+      <span id="pct">0%</span>
+    </div>
+    <ul id="messages" aria-live="polite"></ul>
   </div>
 
   <script>
@@ -133,10 +167,30 @@
     const titleEl   = document.getElementById('title');
     const fillEl    = document.getElementById('fill');
     const messagesEl= document.getElementById('messages');
+    const barEl     = document.getElementById('progress-bar');
+    const pctEl     = document.getElementById('pct');
+
+    function setProgress(pct) {
+      pct = Math.max(0, Math.min(100, pct || 0));
+      fillEl.style.width = pct + '%';
+      barEl.setAttribute('aria-valuenow', String(pct));
+      pctEl.textContent = pct + '%';
+    }
+
+    // 메시지가 아직 없을 때 목록 자리에 안내 문구를 보여 준다
+    function showEmpty(text) {
+      messagesEl.innerHTML = '';
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = text;
+      messagesEl.appendChild(li);
+    }
 
     if (!pid) {
       titleEl.textContent = '프로세스 ID가 없습니다.';
+      showEmpty('진행 상황을 볼 작업이 지정되지 않았습니다. MANAGER 앱에서 작업을 시작하면 열리는 주소로 접속해 주시기 바랍니다.');
     } else {
+      showEmpty('작업 정보를 불러오는 중입니다…');
       fetchProcessInfo(pid);
     }
 
@@ -149,10 +203,13 @@
         }
         const data = await res.json();
         titleEl.textContent = data.title;
+        document.title = data.title + ' | MANAGER';
+        showEmpty('서버에 연결하는 중입니다…');
         startWS(pid);
       } catch (err) {
         console.error('프로세스 정보 조회 중 오류:', err);
         titleEl.textContent = '알 수 없는 프로세스';
+        showEmpty('작업 정보를 찾을 수 없습니다. 작업이 이미 끝났거나 주소가 올바르지 않을 수 있습니다.');
       }
     }
 
@@ -170,10 +227,13 @@
         }
       });
 
-      ws.addEventListener('open',  () => addMessage('서버 연결됨'));
-      ws.addEventListener('close', () => addMessage('서버 연결 해제', 'status'));
+      ws.addEventListener('open',  () => addMessage('서버에 연결되었습니다. 진행 상황을 기다리는 중입니다.'));
+      ws.addEventListener('close', () => addMessage('서버 연결이 끊어졌습니다.', 'status'));
 
-      ws.addEventListener('error', (e) => console.error('WS error', e));
+      ws.addEventListener('error', (e) => {
+        console.error('WS error', e);
+        addMessage('서버와 연결하지 못했습니다. 잠시 후 새로 고침해 주시기 바랍니다.', 'error');
+      });
     }
 
     function handleMessage(msg) {
@@ -182,16 +242,16 @@
           addMessage(msg.text);
           break;
         case 'progress':
-          const pct = Math.floor(msg.current/msg.total*100);
-          fillEl.style.width = pct + '%';
+          const pct = msg.total ? Math.floor(msg.current/msg.total*100) : 0;
+          setProgress(pct);
           addMessage(`진행: ${msg.current}/${msg.total}`, '');
           break;
         case 'status':
           addMessage(`상태: ${msg.phase}`, 'status');
           break;
         case 'complete':
-          fillEl.style.width = '100%';
-          addMessage(`완료! 다운로드: ${msg.url}`, 'complete');
+          setProgress(100);
+          addMessage(`완료되었습니다. 다운로드: `, 'complete', msg.url);
           setTimeout(()=> location.href = msg.url, 500);
           break;
         default:
@@ -199,10 +259,19 @@
       }
     }
 
-    function addMessage(text, cls='') {
+    function addMessage(text, cls='', url='') {
+      const empty = messagesEl.querySelector('li.empty');
+      if (empty) empty.remove();
       const li = document.createElement('li');
       if (cls) li.classList.add(cls);
       li.textContent = text;
+      if (url) {
+        // 자동 이동이 막혀도 직접 눌러 받을 수 있게 링크로 둔다
+        const a = document.createElement('a');
+        a.href = url;
+        a.textContent = url;
+        li.appendChild(a);
+      }
       messagesEl.appendChild(li);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }

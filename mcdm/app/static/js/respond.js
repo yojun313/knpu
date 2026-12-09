@@ -510,7 +510,7 @@
   function crState(cr) {
     const th = landing.survey.cr_threshold || 0.1;
     if (cr == null) return { cls: '', txt: '-' };
-    return { cls: cr <= th ? 'ok' : 'bad', txt: 'CR ' + cr.toFixed(3) + (cr <= th ? ' · 양호' : ' · 주의') };
+    return { cls: cr <= th ? 'ok' : 'bad', txt: 'CR ' + (Math.abs(cr) < 0.0005 ? 0 : cr).toFixed(3) + (cr <= th ? ' · 양호' : ' · 주의') };
   }
   function refreshCrBar() { renderCrBar(document.getElementById('matrixCrBar')); }
   function renderCrBar(el) {
@@ -566,7 +566,7 @@
     if (msg.group_id !== (revisionGroupId || landing.collection.active_group_id)) return;
     const box = document.getElementById('sectionWaitResults');
     const cr = isIndividual ? msg.cr : msg.avg_cr;
-    const crLine = (cr == null) ? '' : '<div class="swr-cr">CR ' + cr.toFixed(3) + '</div>';
+    const crLine = (cr == null) ? '' : '<div class="swr-cr">CR ' + (Math.abs(cr) < 0.0005 ? 0 : cr).toFixed(3) + '</div>';
     const view = window.MCDMViews.for(msg.kind || groupKind(msg.group_id));
     const rows = view.revealRows(msg.weights || {}, nodeNameByUuid)
       .map(function (r) {
@@ -915,7 +915,7 @@
       if (!data.items.length) { box.innerHTML = ''; return; }
       box.innerHTML = data.items.map(function (it) {
         const cls = (it.cr == null) ? '' : (it.cr <= data.cr_threshold ? 'ok' : 'bad');
-        const crText = (it.cr == null) ? '-' : ('CR ' + it.cr.toFixed(3));
+        const crText = (it.cr == null) ? '-' : ('CR ' + (Math.abs(it.cr) < 0.0005 ? 0 : it.cr).toFixed(3));
         return '<button type="button" class="cr-summary-row ' + cls + '" data-matrix="' + it.group_id + '">' +
           '<span class="csr-name">' + esc(it.parent_name) + '</span>' +
           '<span class="csr-cr">' + crText + '</span></button>';

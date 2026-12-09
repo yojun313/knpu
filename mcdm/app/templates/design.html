@@ -12,7 +12,7 @@
   <div class="page-head">
     <div>
       <h1><span id="projTitle">계층 설계</span>
-        <button class="icon-btn sm" id="renameProjectBtn" title="이름 변경" style="width:24px;height:24px;font-size:11px;vertical-align:middle;margin-left:4px">✎</button>
+        <button class="icon-btn sm" id="renameProjectBtn" title="이름 변경" style="width:26px;height:26px;font-size:12px">✎</button>
       </h1>
       <p>드래그 없이도 화살표로 순서를 바꾸고, 브레인스토밍 카드를 트리로 승격할 수 있습니다.</p>
     </div>
@@ -127,8 +127,9 @@
     </div>
     <div id="perNodeList" class="per-node-list" hidden></div>
     <div class="field" id="altMethodField" hidden>
-      <label>대안 평가 방법 <span class="tc-meta">가중치와 다른 방법으로 대안을 평가할 수 있습니다</span></label>
+      <label>대안 평가 방법</label>
       <select id="altMethodSelect"></select>
+      <div class="hint">기준 가중치와 다른 방법으로 대안을 평가할 수 있습니다.</div>
     </div>
     <button class="btn primary" id="methodsSave" style="width:100%">저장</button>
   </div>
@@ -138,7 +139,7 @@
   <div class="modal-card">
     <div class="modal-head"><span>상세설정</span><button class="modal-close" id="settingsClose">×</button></div>
     <div id="settingsLockNotice" class="callout warn" hidden style="margin-bottom:14px">
-      이미 배포된 수집이 있어 일부 항목은 잠겨 있습니다. 바꾸려면 새 collection으로 다시 시작해 주시기 바랍니다.
+      이미 배포된 수집이 있어 일부 항목은 잠겨 있습니다. 바꾸려면 새 수집으로 다시 시작해 주시기 바랍니다.
     </div>
 
     <div class="settings-tabs" id="settingsTabs">

@@ -207,7 +207,8 @@
       border: none;
       transition: transform 0.3s ease;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      margin-bottom: 30px;
+      /* 한 줄의 카드 높이를 맞춘다. 줄 간격은 열의 mb-4가 맡는다 */
+      height: 100%;
       background: #fff;
       cursor: pointer;
     }
@@ -268,6 +269,41 @@
       color: #888;
       font-size: 0.8rem;
       white-space: nowrap;
+    }
+
+    .news-full-item .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 휴대폰: 제목·날짜·버튼이 한 줄에 몰려 "기사로 이동" 버튼이 한 글자씩
+       세로로 꺾이던 문제 — 날짜를 제목 아래로 내리고 버튼은 오른쪽에 고정한다 */
+    @media (max-width: 576px) {
+      .news-full-item {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        column-gap: 0.75rem;
+        row-gap: 0.15rem;
+      }
+
+      .news-full-thumb {
+        grid-row: 1 / span 2;
+      }
+
+      .news-full-item .flex-grow-1 {
+        grid-column: 2;
+      }
+
+      .news-full-date {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .news-full-item .btn {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: center;
+      }
     }
 
     /* 뉴스 상세 모달 (작게보기/전체보기 클릭 시) */
@@ -367,12 +403,12 @@
         <div class="col-lg-4 col-md-6">
           <label class="form-label fw-bold small text-uppercase" for="news-search">Search</label>
           <div class="input-group">
-            <select id="news-search-scope" class="form-select form-select-sm">
+            <select id="news-search-scope" class="form-select form-select-sm filter-scope-select" aria-label="검색 범위">
               <option value="all">제목+본문</option>
               <option value="title">제목</option>
               <option value="content">본문</option>
             </select>
-            <input type="text" id="news-search" class="form-control" placeholder="검색어를 입력해 주시기 바랍니다…" />
+            <input type="text" id="news-search" class="form-control form-control-sm" placeholder="검색어 입력" />
           </div>
         </div>
         <div class="col-lg-4 col-md-6">
@@ -383,7 +419,7 @@
             <button type="button" class="btn btn-outline-primary btn-sm news-view-btn" data-view="full">전체보기</button>
           </div>
         </div>
-        <div class="col-lg-4 col-md-12 d-flex align-items-center gap-2">
+        <div class="col-lg-4 col-md-12 d-flex align-items-center justify-content-lg-end flex-wrap gap-2">
           <button type="button" class="btn btn-dark btn-sm" id="news-calendar-btn">
             <i class="fas fa-calendar-days me-1"></i>날짜로 찾기
           </button>

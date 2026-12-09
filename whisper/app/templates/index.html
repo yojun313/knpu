@@ -399,6 +399,11 @@
             font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer;
         }
 
+        /* 플레이어 바가 보일 때는 오른쪽 아래 공용 챗봇 버튼이 배속 선택·전체 시간을 가리므로
+           그 위로 올린다(챗봇 위치 변수 --kcb-bottom 을 이 페이지에서만 덮어씀). */
+        body.wh-has-player .kcb { --kcb-bottom: 84px; }
+        @media (max-width: 860px) { body.wh-has-player .kcb { --kcb-bottom: 116px; } }
+
         /* ── 모달 ── */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(11,18,38,0.55);
@@ -414,7 +419,12 @@
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
         .modal-head h3 { font-size: 15px; color: var(--ink); }
-        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); line-height: 1; flex-shrink: 0; }
+        .modal-close {
+            background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; flex-shrink: 0;
+            width: 34px; height: 34px; margin: -6px -8px -6px 0; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--ink); }
         .modal-body { padding: 18px 20px; }
 
         .dropzone {
@@ -752,7 +762,9 @@
             html body .app { padding: 0 !important; }
             html body .app > .panel.sidebar {
                 top: 0 !important; bottom: 0 !important; left: 0 !important;
-                background: color-mix(in srgb, var(--sidebar-bg, #fff) 94%, transparent) !important;
+                /* 반투명 흰 배경이면 뒤 본문 글자가 비쳐 겹쳐 보이고 다크 모드에서는 흰 판이 되므로
+                   테마 표면색으로 불투명하게 칠한다. */
+                background: var(--ud-surface-strong, var(--surface)) !important;
                 box-shadow: 0 0 40px rgba(5,7,15,.35) !important;
             }
         }
@@ -786,13 +798,16 @@
                 transform: translateX(-105%);
             }
             html body .app > .panel.sidebar.open { transform: translateX(0); }
+            /* 열린 목록 바깥을 어둡게 눌러 서랍임을 알린다(바깥 탭하면 닫힘) */
+            html body .app > .panel.sidebar.open { box-shadow: 0 0 40px rgba(5,7,15,.35), 0 0 0 100vmax rgba(8,12,18,.45) !important; }
             html body .app > .panel.note-main { flex: 1 1 auto; min-width: 0; width: 100%; }
             .empty-state { position: relative; padding: 64px 18px 18px; overflow-y: auto; gap: 10px; }
             .empty-desc br { display: none; }
             .empty-state .mobile-list-btn { position: absolute; top: 12px; left: 12px; }
             .note-head { padding: 10px 12px; }
-            .note-actions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; }
-            .note-actions > * { flex: 0 0 auto; }
+            /* 가로 스크롤로 두면 마지막 '삭제' 버튼이 화면 밖에 숨어 보이지 않으므로 줄바꿈한다 */
+            .note-actions { flex-wrap: wrap; }
+            .note-actions .btn { padding: 7px 11px; font-size: 12px; }
             .transcript-toolbar { padding: 8px 12px; gap: 8px; }
             .transcript-toolbar .search-input { min-width: 0; max-width: none; flex-basis: 100%; order: 2; }
             .transcript-toolbar .toggle-label { margin-left: auto; }
@@ -1030,6 +1045,7 @@
         }
         return base;
     }
+    const NET_ERR = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.';
     const STATE_TEXT = {queued:'대기', processing:'변환중', done:'완료', error:'오류', stopped:'중단됨'};
 
     let notes = [];
@@ -1126,7 +1142,9 @@
         document.getElementById('fulltext-body').textContent = '';
         document.getElementById('transcript-search').value = '';
 
-        const res = await fetch(`/api/notes/${uid}`);
+        let res;
+        try { res = await fetch(`/api/notes/${uid}`); } catch (e) { res = { ok: false }; }
+        if (uid !== activeUid) return;
         if (!res.ok) {
             document.getElementById('transcript').innerHTML = '<div class="transcript-empty">노트를 불러오지 못했습니다</div>';
             return;
@@ -1194,10 +1212,21 @@
         } else {
             playerBar.style.display = 'none';
         }
+        syncPlayerClass();
+
+        // 실패한 노트는 인식된 문장이 없으면 보기 전환·검색 도구줄이 쓸모없이 빈 칸만 남긴다
+        document.getElementById('transcript-toolbar').style.display =
+            (n.status === 'error' && !(n.segments || []).length) ? 'none' : '';
 
         setView('timeline');
         renderSegments();
         renderFulltext();
+    }
+
+    function syncPlayerClass() {
+        const view = document.getElementById('note-view');
+        const bar = document.getElementById('player-bar');
+        document.body.classList.toggle('wh-has-player', view.style.display !== 'none' && bar.style.display !== 'none');
     }
 
     function updateProcessingUI() {
@@ -1411,18 +1440,20 @@
             const title = input.value.trim();
             restore();
             if (!title || title === activeNote.title) return;
-            const res = await fetch(`/api/notes/${activeNote.uid}`, {
-                method: 'PATCH',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({title}),
-            });
-            if (res.ok) {
-                activeNote.title = title;
-                titleEl.textContent = title;
-                const row = notes.find(x => x.uid === activeNote.uid);
-                if (row) row.title = title;
-                renderNoteList();
-            }
+            let res;
+            try {
+                res = await fetch(`/api/notes/${activeNote.uid}`, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title}),
+                });
+            } catch (e) { alert(NET_ERR); return; }
+            if (!res.ok) { alert('이름 변경에 실패했습니다.'); return; }
+            activeNote.title = title;
+            titleEl.textContent = title;
+            const row = notes.find(x => x.uid === activeNote.uid);
+            if (row) row.title = title;
+            renderNoteList();
         };
         input.addEventListener('keydown', e => {
             if (e.key === 'Enter') input.blur();
@@ -1434,20 +1465,25 @@
     async function deleteNote() {
         if (!activeNote) return;
         if (!confirm(`"${activeNote.title}" 노트를 삭제하시겠습니까?\n음성 파일과 변환 결과가 모두 삭제됩니다.`)) return;
-        const res = await fetch(`/api/notes/${activeNote.uid}`, {method: 'DELETE'});
-        if (!res.ok) { alert('삭제에 실패했습니다'); return; }
+        let res;
+        try { res = await fetch(`/api/notes/${activeNote.uid}`, {method: 'DELETE'}); }
+        catch (e) { alert(NET_ERR); return; }
+        if (!res.ok) { alert('삭제에 실패했습니다.'); return; }
         stopNotePoll();
         activeUid = null;
         activeNote = null;
         document.getElementById('note-view').style.display = 'none';
         document.getElementById('empty-state').style.display = 'flex';
+        syncPlayerClass();
         loadNotes();
     }
 
     async function cancelNote() {
         if (!activeNote) return;
         if (!confirm('진행 중인 변환을 중단하시겠습니까?\n지금까지 인식된 내용은 남습니다.')) return;
-        const res = await fetch(`/api/notes/${activeNote.uid}/cancel`, {method: 'POST'});
+        let res;
+        try { res = await fetch(`/api/notes/${activeNote.uid}/cancel`, {method: 'POST'}); }
+        catch (e) { alert(NET_ERR); return; }
         const d = await res.json().catch(() => ({}));
         if (!res.ok) { alert(d.detail || '중단에 실패했습니다'); return; }
         // 서비스가 stopped로 마무리하면 폴링이 감지해 뷰를 전환한다
@@ -1455,7 +1491,9 @@
 
     async function retryNote() {
         if (!activeNote) return;
-        const res = await fetch(`/api/notes/${activeNote.uid}/retry`, {method: 'POST'});
+        let res;
+        try { res = await fetch(`/api/notes/${activeNote.uid}/retry`, {method: 'POST'}); }
+        catch (e) { alert(NET_ERR); return; }
         const d = await res.json().catch(() => ({}));
         if (!res.ok) { alert(d.detail || '다시 시도에 실패했습니다'); return; }
         openNote(activeNote.uid);
@@ -1479,7 +1517,7 @@
             const old = btn.textContent;
             btn.textContent = '복사됨!';
             setTimeout(() => { btn.textContent = old; }, 1500);
-        } catch (e) { alert('클립보드 복사에 실패했습니다'); }
+        } catch (e) { alert('클립보드 복사에 실패했습니다.'); }
     }
 
     /* ══════════ 업로드 ══════════ */
@@ -1553,7 +1591,7 @@
     }
 
     async function startUpload() {
-        if (!pendingFiles.length) { alert('파일을 선택해 주시기 바랍니다'); return; }
+        if (!pendingFiles.length) { alert('파일을 선택해 주시기 바랍니다.'); return; }
         const language = document.getElementById('upload-language').value;
         const model = document.getElementById('upload-model').value;
         const listEl = document.getElementById('upload-progress-list');

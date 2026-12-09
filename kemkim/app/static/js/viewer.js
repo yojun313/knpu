@@ -60,12 +60,18 @@
     });
   }
 
+  // 네트워크 단절 등으로 fetch 자체가 실패하면 브라우저 영문 문구(Failed to fetch) 대신 안내 문구를 쓴다.
+  var NET_ERR_MSG = '서버에 연결하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주시기 바랍니다.';
+  function netFetch(path, opts) {
+    return fetch(path, opts).catch(function () { throw new Error(NET_ERR_MSG); });
+  }
+
   function api(path) {
-    return fetch(path).then(readJson);
+    return netFetch(path).then(readJson);
   }
 
   function railApi(path, opts) {
-    return fetch(path, opts).then(function (res) {
+    return netFetch(path, opts).then(function (res) {
       if (res.status === 401) { location.href = KNPU.loginUrl(); return Promise.reject(new Error('unauthorized')); }
       return readJson(res);
     });
@@ -106,8 +112,15 @@
       t.style.cssText = 'position:fixed;bottom:24px;left:calc(50% - 168px);transform:translateX(-50%);background:rgba(27,38,52,.96);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none;opacity:0';
       document.body.appendChild(t);
     }
+    // 그래프 영역(#plotWrap) 가운데에 띄운다 — 좁은 화면에서 왼쪽으로 밀려 잘리지 않게
+    var wrapEl = document.getElementById('plotWrap');
+    var wr = wrapEl ? wrapEl.getBoundingClientRect() : null;
+    t.style.left = (wr && wr.width > 0 ? Math.round(wr.left + wr.width / 2) : Math.round(window.innerWidth / 2)) + 'px';
+    t.style.maxWidth = 'calc(100vw - 32px)';
     t.innerText = msg; t.style.opacity = '1';
-    clearTimeout(t.__tm); t.__tm = setTimeout(function () { t.style.opacity = '0'; }, 1500);
+    // 긴 안내(오류 문구 등)는 읽을 시간을 더 준다
+    var ms = Math.min(6000, 1500 + String(msg || '').length * 45);
+    clearTimeout(t.__tm); t.__tm = setTimeout(function () { t.style.opacity = '0'; }, ms);
   }
 
   function fmtAnalyzedAt(iso) {
@@ -1960,12 +1973,20 @@
 
   function runSignalAnalysis(word) {
     word = String(word || '').trim();
-    if (!word || signalBusy) return;
-    if (!graphHasWord(word)) {
-      var st = document.getElementById('interpretStatus');
-      st.textContent = "'" + word + "'은(는) 이 분석 결과에 없는 단어입니다."; st.className = 'modal-status err';
+    // 안내는 버튼 바로 아래(#sigWordStatus)에 띄운다 — 예전엔 아래쪽 키워드 해석 상태칸에 나와 보이지 않았고,
+    // 빈 입력은 아무 반응이 없었다.
+    var st = document.getElementById('sigWordStatus') || document.getElementById('interpretStatus');
+    if (signalBusy) return;
+    if (!word) {
+      st.textContent = '해석할 단어를 입력하거나 그래프에서 단어를 선택해 주시기 바랍니다.'; st.className = 'modal-status sig-word-status err';
+      var inp = document.getElementById('sigWordInput'); if (inp) inp.focus();
       return;
     }
+    if (!graphHasWord(word)) {
+      st.textContent = "'" + word + "'은(는) 이 분석 결과에 없는 단어입니다."; st.className = 'modal-status sig-word-status err';
+      return;
+    }
+    st.textContent = ''; st.className = 'modal-status sig-word-status';
     signalBusy = true;
     openSignalModal("'" + word + "' 신호 해석");
     var body = document.getElementById('signalModalBody');

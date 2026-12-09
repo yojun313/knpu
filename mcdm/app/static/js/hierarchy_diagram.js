@@ -163,6 +163,27 @@
     });
 
     container.appendChild(svg);
+    fitToContainer(container, svg, m, layout);
+  }
+
+  // 좁은 화면(모바일)에서는 계층도가 컨테이너보다 훨씬 넓어 왼쪽 빈 영역만 보이던 문제 —
+  // 글자가 읽히는 선(0.7배)까지 축소하고, 그래도 넘치면 최상위 목표가 가운데 오도록 스크롤한다.
+  function fitToContainer(container, svg, m, layout) {
+    // 응답자 화면(#hdCanvas)은 자체 '화면 맞춤 ↔ 실제 크기' 토글이 있으므로 관리자 화면의 스크롤 상자에만 적용한다.
+    if (!container.classList.contains('hd-scroll')) return;
+    var cs = getComputedStyle(container);
+    var avail = container.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (!(avail > 0) || m.width <= avail) return;
+    var scale = Math.max(0.7, avail / m.width);
+    svg.setAttribute('width', Math.round(m.width * scale));
+    svg.setAttribute('height', Math.round(m.height * scale));
+    var rootId = Object.keys(layout.positions).find(function (id) {
+      return layout.byId[id] && layout.byId[id].parent_id == null;
+    });
+    if (rootId) {
+      var b = m.boxOf(rootId);
+      container.scrollLeft = Math.max(0, (b.x + GEO.BOX_W / 2) * scale - container.clientWidth / 2);
+    }
   }
 
   // ── 논문·인쇄용 자립형 SVG ────────────────────────────────────────────────
