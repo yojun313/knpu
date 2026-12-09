@@ -9,7 +9,7 @@
   --r-safe-t:env(safe-area-inset-top,0px); --r-safe-b:env(safe-area-inset-bottom,0px);
   /* 본문은 넓은 화면에서 좌우 공간을 더 쓰고, 상·하단 바 내용과 버튼은
      화면 양끝이 아니라 중앙 컬럼으로 모은다(4K 대응). */
-  --r-col:min(880px,92vw); --r-col-narrow:min(560px,92vw);
+  --r-col:min(880px,calc(92vw / var(--ui-zoom, 1))); --r-col-narrow:min(560px,calc(92vw / var(--ui-zoom, 1)));
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -31,11 +31,11 @@ body{
   font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
   overscroll-behavior-y:contain;
 }
-h1{font-size:clamp(19px,5vw,24px);line-height:1.3;letter-spacing:-.01em;font-weight:800;margin:0 0 10px}
+h1{font-size:clamp(19px,calc(5vw / var(--ui-zoom, 1)),24px);line-height:1.3;letter-spacing:-.01em;font-weight:800;margin:0 0 10px}
 .muted{color:var(--r-muted);font-size:14px}
 button{font-family:inherit}
 
-.view{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.view{min-height:calc(100vh / var(--ui-zoom, 1));min-height:calc(100dvh / var(--ui-zoom, 1));display:flex;flex-direction:column}
 .view.center{align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
 .view[hidden]{display:none}
 
@@ -146,7 +146,7 @@ button{font-family:inherit}
 .cr-summary-row.ok .csr-cr{color:var(--r-good)}
 
 /* ── 제출 후: 본인 응답 결과(전역 가중치 + 대안 순위) ── */
-.my-result{width:100%;max-width:min(560px,92vw);margin:12px 0 4px;padding:14px 16px;
+.my-result{width:100%;max-width:min(560px,calc(92vw / var(--ui-zoom, 1)));margin:12px 0 4px;padding:14px 16px;
   border-radius:14px;text-align:left;background:var(--r-surface);border:1px solid var(--r-border)}
 .my-result[hidden]{display:none}
 .my-result h3{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--r-ink)}
@@ -217,7 +217,7 @@ button{font-family:inherit}
   border-radius:10px;background:var(--r-bg);color:var(--r-ink);font-size:13px;padding:0 10px}
 
 /* ── 대기 화면(실시간) — 세션 시작 전 / 섹션 완료 후 공개된 결과 ── */
-.section-wait-results{width:100%;max-width:min(480px,92vw);margin:16px 0 0;padding:14px 16px;
+.section-wait-results{width:100%;max-width:min(480px,calc(92vw / var(--ui-zoom, 1)));margin:16px 0 0;padding:14px 16px;
   border-radius:14px;background:var(--r-surface);border:1px solid var(--r-border);
   text-align:left}
 .section-wait-results[hidden]{display:none}
@@ -247,7 +247,7 @@ button{font-family:inherit}
 .hd-card[hidden]{display:none}
 .hd-toggle{width:100%;text-align:left;background:var(--r-surface);border:1px solid var(--r-border);
   border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:var(--r-ink);cursor:pointer}
-.hd-box-wrap{position:relative;overflow:auto;max-height:62vh;margin-top:8px;border:1px solid var(--r-border);
+.hd-box-wrap{position:relative;overflow:auto;max-height:calc(62vh / var(--ui-zoom, 1));margin-top:8px;border:1px solid var(--r-border);
   border-radius:12px;background:var(--r-surface);padding:8px}
 .hd-box-wrap[hidden]{display:none}
 .hd-box-wrap.fit{overflow-x:hidden}
@@ -349,7 +349,7 @@ button{font-family:inherit}
 /* ── 하단 이동 버튼 — '다음'만 여백 없이 좁아 보이던 것 ── */
 .survey-nav-inner .btn-primary{min-width:88px;padding:0 20px}
 
-/* ── 좁은 휴대폰 — 92vw 폭 제한과 좌우 패딩이 겹쳐 양옆 여백이 36px씩 생기고 17칸 눈금이 좁아지던 것.
+/* ── 좁은 휴대폰 — calc(92vw / var(--ui-zoom, 1)) 폭 제한과 좌우 패딩이 겹쳐 양옆 여백이 36px씩 생기고 17칸 눈금이 좁아지던 것.
    폭 제한은 풀고 패딩만으로 여백을 둔다. 하단 버튼 4개(이전·진행·제출·다음)는 같은 폭으로 나눈다. ── */
 @media (max-width:520px){
   :root{--r-col:100%;--r-col-narrow:100%}

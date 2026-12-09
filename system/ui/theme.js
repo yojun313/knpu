@@ -133,6 +133,9 @@
       + '<div class="st-group"><div class="st-group-title">화면</div>'
       + switchRow('themeModeSwitch', '다크 모드', '어두운 배경으로 바꿉니다')
       + switchRow('themeNavSwitch', '상단 네비게이션 바 자동 숨김', '마우스를 화면 위쪽에 올리면 나타납니다')
+      + (window.__knpuScale ? '<div class="st-row"><div><b>화면 배율</b><span>분석 프로그램 전체 화면의 크기입니다(크롬 확대/축소와 같은 효과). 컴퓨터 화면에만 적용되며 모든 분석 프로그램에 함께 저장됩니다.</span></div><div><select id="uiScaleSelect" class="st-select" aria-label="화면 배율">'
+        + [80, 90, 100, 110, 125].map(function (v) { return '<option value="' + v + '">' + v + '%' + (v === 90 ? ' (기본)' : '') + '</option>'; }).join('')
+        + '</select></div></div>' : '')
       + '<div class="st-row"><div><b>그래프 스크롤 확대 감도</b><span>낮게 설정하면 천천히 확대됩니다. 모든 분석 그래프와 저장 미리보기에 적용됩니다.</span></div><div><input id="graphZoomSensitivity" type="range" min="10" max="200" step="5" aria-label="그래프 확대 감도"><output id="graphZoomSensitivityValue"></output></div></div>'
       + '</div></section>'
       // 로컬 AI API
@@ -545,6 +548,11 @@
     var zoomInput = overlay.querySelector('#graphZoomSensitivity'), zoomValue = overlay.querySelector('#graphZoomSensitivityValue');
     function syncZoomSetting() { zoomInput.value = Math.round(zoomSensitivity() * 100); zoomValue.textContent = zoomInput.value + '%'; }
     syncZoomSetting();
+    var scaleSel = overlay.querySelector('#uiScaleSelect');
+    if (scaleSel && window.__knpuScale) {
+      scaleSel.value = String(window.__knpuScale.percent());
+      scaleSel.addEventListener('change', function () { window.__knpuScale.set(Number(scaleSel.value)); });
+    }
     zoomInput.addEventListener('input', function () {
       setCookie(ZOOM_COOKIE_KEY, Number(zoomInput.value) / 100); syncZoomSetting();
       window.dispatchEvent(new CustomEvent('knpu-zoom-sensitivity-change'));

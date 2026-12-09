@@ -41,7 +41,7 @@ html[data-ui-theme-mode="dark"] .kcb {
 /* 대화 창 */
 .kcb-panel {
   position: fixed; right: var(--kcb-right); bottom: calc(var(--kcb-bottom) + 68px + env(safe-area-inset-bottom, 0px)); z-index: 9991;
-  width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100dvh - 120px));
+  width: min(420px, calc(calc(100vw / var(--ui-zoom, 1)) - 24px)); height: min(640px, calc(calc(100dvh / var(--ui-zoom, 1)) - 120px));
   display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
   background: var(--kcb-bg); color: var(--kcb-text); border: 1px solid var(--kcb-line); box-shadow: var(--kcb-shadow);
   transform-origin: bottom right; animation: kcbIn .18s ease-out; transition: right .2s ease;
@@ -138,7 +138,7 @@ a.kcb-ref:hover { border-color: var(--kcb-accent); }
 @media (max-width: 640px) {
   .kcb { --kcb-right: 14px; --kcb-bottom: 14px; }
   .kcb-fab { width: 50px; height: 50px; } .kcb-fab svg { width: 23px; height: 23px; }
-  .kcb-panel { right: 0 !important; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  .kcb-panel { right: 0 !important; bottom: 0; width: calc(100vw / var(--ui-zoom, 1)); height: calc(100dvh / var(--ui-zoom, 1)); border-radius: 0; border: 0; }
   .kcb-compose textarea { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .kcb-panel, .kcb-fab { animation: none; transition: none; } }

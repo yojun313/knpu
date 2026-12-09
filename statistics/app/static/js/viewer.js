@@ -90,7 +90,7 @@
     var mainEl = document.getElementById('main');
     var mr = mainEl ? mainEl.getBoundingClientRect() : null;
     t.style.left = (mr && mr.width > 0 ? Math.round(mr.left + mr.width / 2) : Math.round(window.innerWidth / 2)) + 'px';
-    t.style.maxWidth = 'calc(100vw - 32px)';
+    t.style.maxWidth = 'calc(calc(100vw / var(--ui-zoom, 1)) - 32px)';
     t.innerText = msg; t.style.opacity = '1';
     // 긴 안내(오류 문구 등)는 읽을 시간을 더 준다
     var ms = Math.min(6000, 1500 + String(msg || '').length * 45);

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <script src="/shared-ui/ui-scale.js"></script>
     <title>CRAWLER</title>
     <script>(function(){try{var m=document.cookie.match(/(?:^|; )ui_theme_style=([^;]*)/);var t=m?decodeURIComponent(m[1]):null;if(t&&t!=='default')document.documentElement.setAttribute('data-ui-theme',t);var mm=document.cookie.match(/(?:^|; )ui_theme_mode=([^;]*)/);if(mm&&decodeURIComponent(mm[1])==='dark')document.documentElement.setAttribute('data-ui-theme-mode','dark');}catch(e){}})();</script>
     <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
@@ -121,7 +122,7 @@
             font-weight: 700;
             background: var(--bg);
             color: var(--ink);
-            min-height: 100vh;
+            min-height: calc(100vh / var(--ui-zoom, 1));
         }
 
         /* 서비스 네비게이션은 /shared-ui/knpu.js와 theme.css가 담당한다. */
@@ -155,7 +156,7 @@
             grid-template-columns: minmax(380px, 460px) 1fr;
             gap: 16px;
             align-items: stretch;
-            min-height: calc(100vh - 58px - 44px);
+            min-height: calc(calc(100vh / var(--ui-zoom, 1)) - 58px - 44px);
         }
         .col-left {
             display: flex;
@@ -338,7 +339,7 @@
         .crawler-toast {
             position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 10001;
             transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
-            width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 10px;
+            width: max-content; max-width: min(520px, calc(calc(100vw / var(--ui-zoom, 1)) - 32px)); padding: 11px 16px; border-radius: 10px;
             word-break: keep-all; overflow-wrap: anywhere; text-align: center;
             background: linear-gradient(var(--ok-soft), var(--ok-soft)), var(--surface);
             color: var(--ok); border: 1px solid #86efac;
@@ -782,7 +783,7 @@
         .modal-overlay.open { display: flex; }
         .modal-box {
             background: var(--surface); border-radius: 14px; max-width: 640px; width: 100%;
-            max-height: 84vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(11,18,38,0.35);
+            max-height: calc(84vh / var(--ui-zoom, 1)); overflow-y: auto; box-shadow: 0 20px 60px rgba(11,18,38,0.35);
         }
         .modal-head {
             padding: 16px 20px; border-bottom: 1px solid var(--line);
@@ -824,7 +825,7 @@
             border-color: var(--blue);
         }
         .preview-table-wrap {
-            overflow: auto; max-height: 62vh;
+            overflow: auto; max-height: calc(62vh / var(--ui-zoom, 1));
             border: 1px solid var(--line); border-radius: 8px;
         }
         .preview-table-wrap table { border-collapse: collapse; font-size: 11px; min-width: 100%; }
@@ -899,7 +900,7 @@
 
             .conn-badge span:last-child { display: none; }
 
-            .modal-box { max-height: 92vh; }
+            .modal-box { max-height: calc(92vh / var(--ui-zoom, 1)); }
             .modal-body { padding: 14px; }
             .log-row { flex-wrap: wrap; }
             .log-msg { flex-basis: 100%; }
@@ -1192,8 +1193,8 @@
 
         /* 공통 서비스 구조: 고정 사이드바 + 독립 스크롤 본문 */
         html body { overflow: hidden; font-family: -apple-system, 'Pretendard', 'Segoe UI', Roboto, 'Malgun Gothic', sans-serif; }
-        html body .crawler-app { display: flex; height: calc(100vh - 58px); padding: 0; gap: 0; min-width: 0; }
-        @supports (height: 100dvh) { html body .crawler-app { height: calc(100dvh - 58px); } }
+        html body .crawler-app { display: flex; height: calc(calc(100vh / var(--ui-zoom, 1)) - 58px); padding: 0; gap: 0; min-width: 0; }
+        @supports (height: 100dvh) { html body .crawler-app { height: calc(calc(100dvh / var(--ui-zoom, 1)) - 58px); } }
         html body #crawlerSidebar {
             width: 280px; min-width: 280px; height: 100%; display: flex; flex-direction: column;
             position: relative; flex-shrink: 0; overflow: hidden; border-radius: 0 !important;
@@ -1241,8 +1242,8 @@
         }
         @media (max-width: 860px) {
             html body #crawlerSidebar {
-                position: fixed; top: 0; bottom: 0; left: 0; z-index: 160; height: 100dvh;
-                width: min(300px, 84vw); min-width: 0; transform: translateX(-105%);
+                position: fixed; top: 0; bottom: 0; left: 0; z-index: 160; height: calc(100dvh / var(--ui-zoom, 1));
+                width: min(300px, calc(84vw / var(--ui-zoom, 1))); min-width: 0; transform: translateX(-105%);
                 transition: transform .2s ease; box-shadow: 0 0 40px rgba(5,7,15,.25) !important;
             }
             html body #crawlerSidebar.mobile-open { transform: translateX(0); }

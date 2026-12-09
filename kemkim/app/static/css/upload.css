@@ -5,7 +5,7 @@
   --danger:#E74C3C; --success:#4CAF50;
 }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);
+body{margin:0;min-height:calc(100vh / var(--ui-zoom, 1));background:var(--bg);
   color:var(--text);font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sans-serif;
   display:flex;align-items:center;justify-content:center;padding:32px}
 .wrap{max-width:560px;width:100%}

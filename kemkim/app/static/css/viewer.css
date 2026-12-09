@@ -37,8 +37,8 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 /* 크롤러 사이트와 동일한 상단 바 — 다크모드 토글과 무관하게 항상 같은 남색/파란색
    그라디언트로 고정해서 세 사이트의 브랜드 헤더가 완전히 똑같아 보이게 한다. */
 
-#app{display:flex;height:calc(100vh - 58px);width:100vw}
-@supports (height:100dvh){#app{height:calc(100dvh - 58px)}}
+#app{display:flex;height:calc(calc(100vh / var(--ui-zoom, 1)) - 58px);width:calc(100vw / var(--ui-zoom, 1))}
+@supports (height:100dvh){#app{height:calc(calc(100dvh / var(--ui-zoom, 1)) - 58px)}}
 
 /* ===== 모바일 전용 컨트롤 (기본 숨김, 좁은 화면에서만 노출) ===== */
 .mobile-icon-btn{display:none}
@@ -168,7 +168,7 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .empty-project .ep-btn{width:auto;margin-top:6px;padding:10px 20px}
 
 /* ===== 프로젝트 우클릭 컨텍스트 메뉴 ===== */
-.ctx-menu{position:fixed;left:0;top:0;z-index:70;min-width:172px;max-width:calc(100vw - 16px);
+.ctx-menu{position:fixed;left:0;top:0;z-index:70;min-width:172px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 16px);
   background:var(--sidebar-bg);border:1px solid var(--sidebar-border);border-radius:11px;
   box-shadow:0 16px 40px rgba(15,23,42,.32);padding:6px;display:flex;flex-direction:column;gap:1px}
 .ctx-menu[hidden]{display:none}
@@ -180,16 +180,16 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .ctx-item.danger{color:var(--danger)}
 .ctx-item.danger:hover{background:var(--danger);color:#fff}
 .ctx-sep{height:1px;background:var(--sidebar-border);margin:4px 3px}
-#propsBody{max-height:60vh;overflow-y:auto}
+#propsBody{max-height:calc(60vh / var(--ui-zoom, 1));overflow-y:auto}
 #propsBody .stat:last-child{border-bottom:none}
 
 /* ===== 업로드 모달 ===== */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;z-index:200}
 .modal-overlay[hidden]{display:none}
-.modal-card{width:min(440px,90vw);background:var(--sidebar-bg);border:1px solid var(--sidebar-border);
+.modal-card{width:min(440px,calc(90vw / var(--ui-zoom, 1)));background:var(--sidebar-bg);border:1px solid var(--sidebar-border);
   border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.35);overflow:hidden;animation:modalIn .16s ease;
-  max-height:88vh;overflow-y:auto}
+  max-height:calc(88vh / var(--ui-zoom, 1));overflow-y:auto}
 @keyframes modalIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;
   border-bottom:1px solid var(--sidebar-border);font-size:13.5px;font-weight:700;color:var(--text-strong)}
@@ -217,7 +217,7 @@ body{font-family:-apple-system,'Pretendard','Segoe UI',Roboto,'Malgun Gothic',sa
 .modal-dropzone-sm{padding:20px}
 #analyzeFileLabel,#sourceFileLabel{word-break:break-all}
 
-.modal-card.wide{width:min(820px,94vw)}
+.modal-card.wide{width:min(820px,calc(94vw / var(--ui-zoom, 1)))}
 
 .crawl-search{position:relative;margin:14px 18px 12px}
 .crawl-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none}
@@ -253,8 +253,8 @@ table.crawl-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .crawl-db-empty{padding:30px 18px;text-align:center;font-size:12.5px;color:var(--sidebar-muted)}
 
 @media (max-width:640px){
-  .modal-card.wide{width:96vw}
-  .crawl-table-wrap{max-height:44vh}
+  .modal-card.wide{width:calc(96vw / var(--ui-zoom, 1))}
+  .crawl-table-wrap{max-height:calc(44vh / var(--ui-zoom, 1))}
 }
 
 .analyze-form{padding:4px 18px 18px}
@@ -265,7 +265,7 @@ table.crawl-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .field-row .field{flex:1;min-width:0}
 .analyze-form .btn{margin-top:4px}
 
-.progress-card{width:min(460px,90vw)}
+.progress-card{width:min(460px,calc(90vw / var(--ui-zoom, 1)))}
 .progress-body{padding:22px 20px}
 .progress-spin{margin:0 auto 16px}
 .progress-log{max-height:260px;overflow-y:auto;background:var(--sidebar-panel);border:1px solid var(--sidebar-border);
@@ -500,7 +500,7 @@ input[type=number]{width:70px}
   font-size:12.5px;line-height:1.8;white-space:pre-wrap;margin-bottom:10px}
 
 /* ===== 키워드별 기사 모달 ===== */
-.article-modal-card{width:min(700px,92vw);max-height:84vh;display:flex;flex-direction:column}
+.article-modal-card{width:min(700px,calc(92vw / var(--ui-zoom, 1)));max-height:calc(84vh / var(--ui-zoom, 1));display:flex;flex-direction:column}
 .article-modal-body{overflow-y:auto;flex:1}
 
 .subgrid{display:none;margin-top:-2px}
@@ -516,14 +516,14 @@ input[type=number]{width:70px}
   .mobile-icon-btn:hover,.mobile-icon-btn:active{background:var(--accent);color:#fff}
   .mobile-only{display:inline-flex}
 
-  .rail{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw)!important;z-index:60;
+  .rail{position:fixed;top:0;left:0;bottom:0;width:min(300px,calc(84vw / var(--ui-zoom, 1)))!important;z-index:60;
     box-shadow:6px 0 28px rgba(0,0,0,.28);transform:translateX(-100%);
     transition:transform .25s ease!important}
   .rail.mobile-open{transform:translateX(0)}
   .rail-resizer{display:none}
   .ri-actions{display:flex}
 
-  #side{position:fixed;top:0;right:0;bottom:0;width:min(400px,88vw);z-index:60;
+  #side{position:fixed;top:0;right:0;bottom:0;width:min(400px,calc(88vw / var(--ui-zoom, 1)));z-index:60;
     box-shadow:-6px 0 28px rgba(0,0,0,.28);transform:translateX(100%);transition:transform .25s ease}
   #side.mobile-open{transform:translateX(0)}
 
@@ -541,9 +541,9 @@ input[type=number]{width:70px}
   .search input:focus{width:130px}
   .badge{padding:7px 10px;font-size:11px}
   .pillsel{padding:7px 10px;font-size:11.5px}
-  #side{width:100vw}
+  #side{width:calc(100vw / var(--ui-zoom, 1))}
   .field-row{flex-direction:column;gap:0}
-  .modal-card{max-height:88vh;overflow-y:auto}
+  .modal-card{max-height:calc(88vh / var(--ui-zoom, 1));overflow-y:auto}
 
   /* 크롤링 DB 선택 표: 좁은 화면에서 가로 스크롤 대신 카드형으로 전환 */
   .crawl-breadcrumb .cb-name{min-width:0;flex:1}
@@ -577,7 +577,7 @@ input[type=number]{width:70px}
 .sig-select{flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--sidebar-border);
   background:var(--sidebar-panel);color:var(--sidebar-text);font:inherit;font-size:12.5px}
 .sig-ai-row .btn{white-space:nowrap;flex:none}
-.modal-card.xwide{width:min(1040px,96vw);max-height:92vh}
+.modal-card.xwide{width:min(1040px,calc(96vw / var(--ui-zoom, 1)));max-height:calc(92vh / var(--ui-zoom, 1))}
 .sig-body{padding:18px 20px 22px;color:var(--sidebar-text);font-size:13.5px;line-height:1.65}
 .sig-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
 .sig-word{font-size:22px;font-weight:800;color:var(--text-strong);letter-spacing:-.02em}
@@ -664,7 +664,7 @@ button.sig-term:hover{border-color:var(--accent);color:var(--accent)}
 .plot-output-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:10px;padding:6px;box-shadow:var(--pill-shadow);backdrop-filter:blur(8px)}
 @media(max-width:1100px){.plot-bottom-controls{bottom:16px;left:16px;right:76px}}
 .plot-output-controls .btn{width:auto;margin:0;padding:8px;font-size:12px}
-dialog.graph-export-dialog,dialog.graph-save-dialog,dialog.graph-word-dialog{position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;animation:none;width:min(1440px,96vw);max-width:96vw;height:min(940px,92dvh);max-height:92dvh;padding:0;color:var(--sidebar-text);background:var(--sidebar-bg);overflow:hidden;box-sizing:border-box}
+dialog.graph-export-dialog,dialog.graph-save-dialog,dialog.graph-word-dialog{position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;animation:none;width:min(1440px,calc(96vw / var(--ui-zoom, 1)));max-width:calc(96vw / var(--ui-zoom, 1));height:min(940px,calc(92dvh / var(--ui-zoom, 1)));max-height:calc(92dvh / var(--ui-zoom, 1));padding:0;color:var(--sidebar-text);background:var(--sidebar-bg);overflow:hidden;box-sizing:border-box}
 dialog.graph-export-dialog[open],dialog.graph-save-dialog[open],dialog.graph-word-dialog[open]{display:flex;flex-direction:column}
 dialog.graph-export-dialog:not([open]){display:none}
 dialog.graph-save-dialog:not([open]){display:none}

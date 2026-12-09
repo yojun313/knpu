@@ -26,7 +26,7 @@
 #kjDetail { z-index: 430; }
 .kj-modal {
   display: flex; flex-direction: column; min-height: 0;
-  max-height: min(820px, calc(100dvh - 40px));
+  max-height: min(820px, calc(calc(100dvh / var(--ui-zoom, 1)) - 40px));
   background: var(--sidebar-bg, #fff);
   color: var(--sidebar-text, #344054);
   border: 1px solid var(--ud-line, rgba(15, 23, 42, .09));
@@ -37,8 +37,8 @@
   animation: kjIn 160ms ease;
 }
 @keyframes kjIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
-.kj-list-modal { width: min(820px, 100%); height: min(720px, calc(100dvh - 40px)); }
-.kj-detail-modal { width: min(860px, 100%); height: min(780px, calc(100dvh - 40px)); }
+.kj-list-modal { width: min(820px, 100%); height: min(720px, calc(calc(100dvh / var(--ui-zoom, 1)) - 40px)); }
+.kj-detail-modal { width: min(860px, 100%); height: min(780px, calc(calc(100dvh / var(--ui-zoom, 1)) - 40px)); }
 .kj-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   padding: 16px 18px 14px; border-bottom: 1px solid var(--ud-line, rgba(15, 23, 42, .09));
@@ -191,7 +191,7 @@ html[data-ui-theme-mode="dark"] .kj-btn.kj-danger { color: #fca5a5; }
 .kj-sched-hint { flex-basis: 100%; margin: 0; font-size: 11.5px; color: var(--sidebar-muted, #667085); }
 
 /* ── 알림(오른쪽 위 — 오른쪽 아래는 챗봇 버튼, 아래쪽은 창의 버튼과 겹친다) ── */
-.kj-toasts { position: fixed; right: 16px; top: 16px; z-index: 460; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+.kj-toasts { position: fixed; right: 16px; top: 16px; z-index: 460; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(calc(100vw / var(--ui-zoom, 1)) - 32px)); }
 .kj-toast {
   display: flex; align-items: center; gap: 10px; padding: 11px 12px 11px 14px;
   border-radius: var(--ud-r-ctl, 12px); font: 600 13px/1.35 var(--ud-font, system-ui, sans-serif);
@@ -208,7 +208,7 @@ html[data-ui-theme-mode="dark"] .kj-btn.kj-danger { color: #fca5a5; }
 
 @media (max-width: 640px) {
   .kj-overlay { padding: 0; align-items: stretch; }
-  .kj-modal { max-height: none; height: 100dvh !important; width: 100% !important; border-radius: 0; border: 0; }
+  .kj-modal { max-height: none; height: calc(100dvh / var(--ui-zoom, 1)) !important; width: 100% !important; border-radius: 0; border: 0; }
   .kj-meta { grid-template-columns: 1fr 1fr; }
   .kj-row-when { display: none; }
   .kj-foot-hint { flex-basis: 100%; margin-left: 0; }

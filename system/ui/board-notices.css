@@ -1,4 +1,4 @@
-.knpu-board-notice { position:fixed; right:20px; bottom:22px; z-index:220; width:min(370px,calc(100vw - 28px)); padding:16px; border:1px solid var(--ud-line,#d8dee8); border-radius:16px; background:var(--ud-surface-strong,#fff); color:var(--text-strong,#101828); box-shadow:0 12px 40px rgba(10,20,40,.2); font:14px/1.5 system-ui,sans-serif; }
+.knpu-board-notice { position:fixed; right:20px; bottom:22px; z-index:220; width:min(370px,calc(calc(100vw / var(--ui-zoom, 1)) - 28px)); padding:16px; border:1px solid var(--ud-line,#d8dee8); border-radius:16px; background:var(--ud-surface-strong,#fff); color:var(--text-strong,#101828); box-shadow:0 12px 40px rgba(10,20,40,.2); font:14px/1.5 system-ui,sans-serif; }
 .knpu-board-notice[hidden] { display:none; }
 .knpu-board-notice header { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
 .knpu-board-notice strong { flex:1; font-size:14px; }

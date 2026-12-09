@@ -252,9 +252,9 @@ html[data-ui-nav="autohide"] .top-header:hover,
 html[data-ui-nav="autohide"] .top-header:focus-within {
   transform: translateY(0);
 }
-html[data-ui-nav="autohide"] #app { height: 100vh; }
+html[data-ui-nav="autohide"] #app { height: calc(100vh / var(--ui-zoom, 1)); }
 @supports (height: 100dvh) {
-  html[data-ui-nav="autohide"] #app { height: 100dvh; }
+  html[data-ui-nav="autohide"] #app { height: calc(100dvh / var(--ui-zoom, 1)); }
 }
 
 /* ============================================================================
@@ -1085,8 +1085,8 @@ html[data-ui-theme="apple"] ::selection { background: color-mix(in srgb, var(--a
 @media (max-width: 640px) {
   /* 모달 공통: 화면 안에 가두고 내용이 길면 모달 내부에서 스크롤 */
   .modal-card, .modal-box, .theme-modal {
-    max-width: calc(100vw - 24px) !important;
-    max-height: 92dvh;
+    max-width: calc(calc(100vw / var(--ui-zoom, 1)) - 24px) !important;
+    max-height: calc(92dvh / var(--ui-zoom, 1));
     overflow-y: auto;
   }
   .modal-overlay, .theme-modal-overlay { padding: 12px; }
@@ -1156,7 +1156,7 @@ button, a, [role="button"] {
 }
 
 /* ── 설정 모달: AI 모델(사용자별 LLM) ─────────────────────────────────────── */
-.theme-modal { max-height: min(92vh, 92dvh); overflow-y: auto; overscroll-behavior: contain; }
+.theme-modal { max-height: min(calc(92vh / var(--ui-zoom, 1)), calc(92dvh / var(--ui-zoom, 1))); overflow-y: auto; overscroll-behavior: contain; }
 .llm-settings { border-top: 1px solid var(--sidebar-border, #bdc3c7); padding: 14px 18px 18px; }
 .llm-head h4 { margin: 0 0 2px; font-size: 13.5px; font-weight: 800; color: var(--sidebar-text, #33414f); }
 .llm-modes { display: grid; gap: 6px; margin: 12px 0; }
@@ -1795,7 +1795,7 @@ html[data-ui-theme="aurora"][data-ui-theme-mode="dark"] body #netWrap {
    설정 창 — 왼쪽 사이드바(섹션) + 오른쪽 내용 (가로 레이아웃)
    ============================================================================ */
 .theme-modal.st-modal {
-  width: min(940px, 100%); height: min(680px, calc(100dvh - 40px)); max-height: none;
+  width: min(940px, 100%); height: min(680px, calc(calc(100dvh / var(--ui-zoom, 1)) - 40px)); max-height: none;
   display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden; padding: 0;
 }
 .st-side { display: flex; flex-direction: column; gap: 14px; padding: 20px 12px; border-right: 1px solid var(--ud-line, var(--sidebar-border));
@@ -1821,6 +1821,7 @@ html[data-ui-theme="aurora"][data-ui-theme-mode="dark"] body #netWrap {
 .st-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--ud-line, var(--sidebar-border));
   border-radius: 12px; background: var(--ud-surface-soft, var(--sidebar-panel, #fff)); margin-bottom: 8px; }
 .st-row > div { min-width: 0; }
+.st-select { min-width: 112px; flex-shrink: 0; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--ud-line-strong, var(--sidebar-border)); background: var(--ud-surface-soft, transparent); color: var(--text-strong, #101828); font: inherit; font-size: 13px; cursor: pointer; }
 .st-row b { display: block; font-size: 13px; color: var(--text-strong, #101828); }
 .st-row span { display: block; font-size: 11.5px; color: var(--sidebar-muted, #7c8896); margin-top: 2px; line-height: 1.45; }
 .st-note { font-size: 11.5px; line-height: 1.6; color: var(--sidebar-muted, #7c8896); margin: 8px 2px 0; }
@@ -1880,7 +1881,7 @@ pre.st-code[hidden] { display: none; }
 .st-pane .llm-head { margin-bottom: 4px; }
 
 @media (max-width: 760px) {
-  .theme-modal.st-modal { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: min(760px, calc(100dvh - 24px)); }
+  .theme-modal.st-modal { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: min(760px, calc(calc(100dvh / var(--ui-zoom, 1)) - 24px)); }
   .st-side { flex-direction: row; align-items: center; padding: 10px; border-right: 0; border-bottom: 1px solid var(--ud-line, var(--sidebar-border)); overflow-x: auto; overflow-y: hidden; }
   .st-side-title { display: none; }
   .st-nav { flex-direction: row; }
