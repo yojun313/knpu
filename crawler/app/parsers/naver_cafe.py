@@ -242,7 +242,7 @@ class NaverCafeCrawler:
                     return None
 
             def extract_api_url_from_html(html_text):
-                pattern = r'url:\s*"(https://s\.search\.naver\.com/p/cafe/48/search\.naver\?[^"]+)"'
+                pattern = r'url:\s*"(https://s\.search\.naver\.com/p/cafe/\d+/search\.naver\?[^"]+)"'
                 match = re.search(pattern, html_text)
                 if match:
                     return match.group(1)
@@ -345,11 +345,13 @@ class NaverCafeCrawler:
             )
             res = await RequestAsync(session, api_url)
             res.raise_for_status()
-            bs = BeautifulSoup(res.text, "html.parser")
-            json_string = self.escape_content_html(bs.text)
-
             try:
-                temp = json.loads(json_string)
+                # 응답은 그대로 올바른 JSON이다. 깨진 응답일 때만 예전 방식(태그 제거 후 보정)으로 읽는다.
+                try:
+                    temp = json.loads(res.text.lstrip("\ufeff"))
+                except ValueError:
+                    bs = BeautifulSoup(res.text, "html.parser")
+                    temp = json.loads(self.escape_content_html(bs.text))
                 cafe_name = temp["result"]["cafe"]["name"]
                 memberCount = temp["result"]["cafe"]["memberCount"]
                 writer = temp["result"]["article"]["writer"]["nick"]

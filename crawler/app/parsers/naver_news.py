@@ -184,6 +184,34 @@ class NaverNewsCrawler:
         beginResume(DBuid, newEndDate=endDate)
         return obj
 
+    # 네이버가 검색 내부 API 경로의 버전 숫자(/newssearch/N/)를 수시로 올린다.
+    # 검색 페이지 HTML에 적힌 현재 버전을 읽어 쓰고, 못 읽으면 마지막으로 확인된 값을 쓴다.
+    _news_api_version = None
+
+    def _newsApiVersion(self):
+        cls = type(self)
+        if cls._news_api_version is None:
+            version = "4"
+            try:
+                res = Request(
+                    "https://search.naver.com/search.naver",
+                    params={"ssc": "tab.news.all", "where": "news", "query": "뉴스"},
+                )
+                found = re.search(
+                    r"newssearch(?:\\?/)(\d+)(?:\\?/)api(?:\\?/)tab(?:\\?/)more",
+                    res.text,
+                )
+                if found:
+                    version = found.group(1)
+                else:
+                    logger.info(
+                        "뉴스 검색 API 버전을 검색 페이지에서 찾지 못해 기본값을 사용합니다"
+                    )
+            except Exception as e:
+                logger.info(f"뉴스 검색 API 버전 확인 실패, 기본값 사용: {e}")
+            cls._news_api_version = version
+        return cls._news_api_version
+
     def collectUrl(self, keyword, startDate, endDate):
         try:
             startDate_formed = (
@@ -257,9 +285,7 @@ class NaverNewsCrawler:
             query_string = urllib.parse.urlencode(params)
 
             # API URL 생성
-            api_url = (
-                f"https://s.search.naver.com/p/newssearch/3/api/tab/more?{query_string}"
-            )
+            api_url = f"https://s.search.naver.com/p/newssearch/{self._newsApiVersion()}/api/tab/more?{query_string}"
 
             # 요청 보내기
             response = Request(api_url)

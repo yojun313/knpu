@@ -196,7 +196,7 @@ class NaverBlogCrawler:
                     return None
 
             def extractAPI(html_text):
-                pattern = r'url:\s*"(https://s\.search\.naver\.com/p/review/50/search\.naver\?[^"]+)"'
+                pattern = r'url:\s*"(https://s\.search\.naver\.com/p/review/\d+/search\.naver\?[^"]+)"'
                 match = re.search(pattern, html_text)
                 if match:
                     return match.group(1)
